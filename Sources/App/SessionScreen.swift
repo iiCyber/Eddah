@@ -242,7 +242,7 @@ private struct LogPanel: View {
     HStack(spacing: 10) {
       VStack(alignment: .leading, spacing: 0) {
         Text("أول شي مجموعة إحماء").font(.textBold(16))
-        Text("\(set.weight?.text ?? "") × \(set.amount)").font(.text(15)).foregroundStyle(Color.inkSecondary)
+        Text("\(AmountUnit.reps.text(set.amount)) بوزن \(set.weight?.text ?? "")").font(.text(15)).foregroundStyle(Color.inkSecondary)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       IconButton("xmark", "بدون إحماء") { skipsWarmup = true }.foregroundStyle(Color.inkSecondary)
@@ -355,7 +355,11 @@ private struct RestPanel: View {
           .frame(maxWidth: .infinity, alignment: .leading)
           Group {
             if let weight = next.weight {
-              (Text(number(weight.value)).font(.heading(34, heavy: true)) + Text(" \(weight.unit.name)").font(.heading(18)))
+              HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(number(weight.value)).font(.heading(34, heavy: true))
+                Text(weight.unit.name).font(.heading(18))
+              }
+              .accessibilityElement(children: .combine)
             } else { Text(exercise.unit.text(next.goal)).font(.heading(22, heavy: true)) }
           }
           .fixedSize()

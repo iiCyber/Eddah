@@ -95,11 +95,18 @@ jobs:
           set -o pipefail
           mkdir -p shots
           ID=$(tools/simulator)
+          # Shows where the app is stuck, when it is.
+          (busy=0; while sleep 5; do
+            read -r pid cpu < <(ps -Axo pid,pcpu,comm | awk '/Eddah.app\/Eddah$/{print $1, int($2); exit}') || continue
+            if [ "${cpu:-0}" -gt 85 ]; then busy=$((busy + 1)); else busy=0; fi
+            if [ "$busy" = 4 ]; then sample "$pid" 2 -file stuck.txt > /dev/null 2>&1; fi
+          done) &
           TEST_RUNNER_SHOTS="$PWD/shots" xcodebuild test -project Eddah.xcodeproj -scheme Eddah -destination "id=$ID" \
             -derivedDataPath DerivedData $UNSIGNED 2>&1 | tee test.log | grep -E "error|Test Case|TEST" || { tail -80 test.log; exit 1; }
       - name: Small copies of the pictures in the log
         if: always()
         run: |
+          if [ -f stuck.txt ]; then head -150 stuck.txt | cut -c1-220; fi
           for f in shots/*.png; do
             sips -s format jpeg -s formatOptions 55 -Z 900 "$f" --out small.jpg > /dev/null
             echo "PICTURE $(basename "$f" .png) $(base64 -i small.jpg | tr -d '\n')"

@@ -38,7 +38,10 @@ extension XCUIApplication {
   @discardableResult
   func wait(_ id: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
     let element = descendants(matching: .any)[id].firstMatch
-    XCTAssertTrue(element.waitForExistence(timeout: 30), "no \(id): \(debugDescription)", file: file, line: line)
+    guard !element.waitForExistence(timeout: 30) else { return element }
+    let shot = XCUIScreen.main.screenshot()
+    if let folder = ProcessInfo.processInfo.environment["SHOTS"] { try? shot.pngRepresentation.write(to: URL(filePath: folder).appending(path: "00-failed-\(id).png")) }
+    XCTFail("no \(id)", file: file, line: line)
     return element
   }
 }

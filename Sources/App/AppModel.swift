@@ -38,6 +38,8 @@ final class AppModel {
   /// Explain the buttons before the very first set.
   private(set) var isNew = false
   var keepsForgottenSession = false
+  /// Grows with every change, for the screens that ask the database themselves.
+  private var changes = 0
 
   private(set) var backup: BackupService.Status?
   private(set) var backupFolder: String?
@@ -76,6 +78,7 @@ final class AppModel {
     profile = try open?.current.map { try store.profile(of: $0.exerciseId) }
     suggestion = try open?.current.map { try store.suggestion(for: $0, at: now) }
     isNew = try !store.hasLoggedSets()
+    changes += 1
   }
 
   /// Runs a change and shows what is stored after it. Nothing fails silently.
@@ -155,7 +158,7 @@ final class AppModel {
     bell.schedule(after: end.timeIntervalSince(Now.date), text: text)
   }
 
-  func nextTime(_ exercise: SessionExercise) -> Suggestion? { try? store.nextTime(for: exercise, at: Now.date) }
+  func nextTime(_ exercise: SessionExercise) -> Suggestion? { _ = changes; return try? store.nextTime(for: exercise, at: Now.date) }
 
   // MARK: The exercise
 
@@ -173,7 +176,7 @@ final class AppModel {
     if worked && always { Task { await saveBackup() } }
   }
 
-  func profile(of exercise: String) -> ExerciseProfile? { try? store.profile(of: exercise) }
+  func profile(of exercise: String) -> ExerciseProfile? { _ = changes; return try? store.profile(of: exercise) }
   func save(_ profile: ExerciseProfile) { change { try store.save(profile) } }
 
   func name(_ exercise: SessionExercise) -> String { exercise.name ?? content.name(exercise.exerciseId) }

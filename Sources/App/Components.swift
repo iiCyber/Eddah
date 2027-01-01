@@ -122,7 +122,8 @@ struct StepperCard: View {
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
-      .disabled(!canType)
+      // `disabled` would fade the running clock.
+      .allowsHitTesting(canType)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(name)
       .accessibilityValue("\(value) \(caption)")
