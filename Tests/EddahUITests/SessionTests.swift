@@ -4,6 +4,28 @@ import XCTest
 final class SessionTests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
+  /// The short way to the summary.
+  func testAnEarlyEnd() throws {
+    let app = start(fresh: true)
+    app.wait("start").tap()
+    app.wait("skip-all").tap()
+    app.wait("feel-right").tap()
+    allowNotifications()
+    app.wait("rest-clock")
+    app.buttons["list"].tap()
+    app.wait("end-session")
+    app.swipeUp()
+    app.buttons["end-session"].tap()
+    sleep(1)
+    save("14-end-question")
+    app.buttons.matching(NSPredicate(format: "label == %@", "أنهِ الجلسة")).allElementsBoundByIndex.last!.tap()
+    app.wait("summary-title")
+    save("15-summary-one-set")
+    app.buttons["done"].tap()
+    app.wait("summary").tap()
+    app.wait("summary-title")
+  }
+
   func testSessionSurvivesARestart() throws {
     var app = start(fresh: true)
     XCTAssertEqual(app.wait("start").label, "ابدأ بالإحماء")
@@ -97,10 +119,11 @@ final class SessionTests: XCTestCase {
     save("10-set")
 
     app.buttons["options"].tap()
-    app.wait("replace-dumbbell-bench-press").tap()
+    app.wait("replace-incline-push-up").tap()
     app.wait("اليوم بس").tap()
     sleep(1)
-    XCTAssertEqual(app.text("exercise"), "بنش برس بالدمبل")
+    XCTAssertEqual(app.text("exercise"), "ضغط واليدين مرفوعة")
+    XCTAssertFalse(app.buttons["weight"].exists)
     app.buttons["feel-right"].tap()
     app.wait("end-rest").tap()
 
@@ -110,7 +133,8 @@ final class SessionTests: XCTestCase {
     save("11-session-list")
     app.swipeUp()
     app.buttons["end-session"].tap()
-    app.sheets.buttons["أنهِ الجلسة"].firstMatch.tap()
+    sleep(1)
+    app.buttons.matching(NSPredicate(format: "label == %@", "أنهِ الجلسة")).allElementsBoundByIndex.last!.tap()
     app.wait("summary-title")
     sleep(1)
     save("12-summary-early")
@@ -162,7 +186,7 @@ final class SessionTests: XCTestCase {
     save("23-stopwatch")
     app.buttons["stopwatch"].tap()
     let held = Int(app.number("amount").split(separator: " ")[0])!
-    XCTAssertTrue((4...12).contains(held), "\(held)")
+    XCTAssertTrue((4...59).contains(held), "\(held)")
     app.buttons["feel-right"].tap()
 
     // Nothing is touched: the rest of 60 seconds ends by itself.

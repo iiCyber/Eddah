@@ -119,7 +119,7 @@ final class AppModel {
     let worked = change {
       try store.finish(at: end)
       // One without sets is gone.
-      summary = try? id.map { try store.summary(of: $0, at: end) }
+      do { summary = try id.map { try store.summary(of: $0, at: end) } } catch Store.Failure.notFound {}
     }
     guard worked else { return }
     bell.cancel()
