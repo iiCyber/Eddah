@@ -92,7 +92,8 @@ jobs:
         include:
           - { part: sessions, tests: "-only-testing:EddahUITests/SessionTests" }
           - { part: plans, tests: "-only-testing:EddahUITests/PlanTests" }
-          - { part: rest, tests: "-skip-testing:EddahUITests/SessionTests -skip-testing:EddahUITests/PlanTests" }
+          - { part: history, tests: "-only-testing:EddahUITests/HistoryTests" }
+          - { part: rest, tests: "-skip-testing:EddahUITests/SessionTests -skip-testing:EddahUITests/PlanTests -skip-testing:EddahUITests/HistoryTests" }
     runs-on: macos-26
     timeout-minutes: 40
     steps:

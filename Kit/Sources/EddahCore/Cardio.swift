@@ -1,7 +1,8 @@
 import Foundation
 
-public enum CardioMachine: String, Codable, Sendable, CaseIterable {
+public enum CardioMachine: String, Codable, Sendable, CaseIterable, Identifiable {
   case treadmill, elliptical
+  public var id: String { rawValue }
   /// One ID for each machine, whatever the program: distances are only compared on the same machine.
   public var exercise: String { self == .treadmill ? "treadmill-run" : "elliptical" }
 }

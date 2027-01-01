@@ -347,7 +347,7 @@ struct CardioSummaryScreen: View {
   @Environment(AppModel.self) private var model
   let summary: CardioSummary
   private var log: CardioLog { summary.log }
-  private var isTreadmill: Bool { log.exerciseId == CardioMachine.treadmill.exercise }
+  private var machine: CardioMachine? { CardioMachine.allCases.first { $0.exercise == log.exerciseId } }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -357,7 +357,7 @@ struct CardioSummaryScreen: View {
         HStack(alignment: .top, spacing: 0) {
           fact("\(mins(log.seconds))", "دقيقة")
           if let km = log.distanceKm { fact(number(km), "كم") }
-          if let peak = log.peak { fact(number(peak), isTreadmill ? "أعلى ارتفاع" : "أعلى مقاومة") }
+          if let peak = log.peak { fact(number(peak), machine == .treadmill ? "أعلى ارتفاع" : machine == .elliptical ? "أعلى مقاومة" : "أعلى مستوى") }
         }
       }
       .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 26)
@@ -367,7 +367,7 @@ struct CardioSummaryScreen: View {
           if let status = model.backup, status.needsAttention {
             Label("الجلسة محفوظة بالجوال، بس بدون نسخة احتياطية.", systemImage: "exclamationmark.triangle.fill").font(.textMedium(15)).padding(.bottom, 12)
           }
-          row("الجهاز", isTreadmill ? CardioMachine.treadmill.name : CardioMachine.elliptical.name)
+          row(machine == nil ? "التمرين" : "الجهاز", machine?.name ?? model.content.name(log.exerciseId))
           if let effort = log.effort { row("الكلام", effort.name) }
           row("كارديو هالأسبوع", minutes(mins(summary.secondsThisWeek))).accessibilityIdentifier("cardio-week")
           if let old = summary.previous {

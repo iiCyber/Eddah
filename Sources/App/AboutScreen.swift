@@ -2,10 +2,7 @@ import SwiftUI
 
 /// What signing did to the app, and the licences that have to ship with it.
 struct AboutScreen: View {
-  @Environment(\.dismiss) private var dismiss
-
-  private static let expectedID = "com.iicyber.eddah"
-  private var bundleID: String { Bundle.main.bundleIdentifier ?? "-" }
+  private var bundleID: String { Signing.bundleID }
   private func info(_ key: String) -> String { Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "-" }
 
   private static let licenses = [
@@ -17,31 +14,27 @@ struct AboutScreen: View {
   ]
 
   var body: some View {
-    NavigationStack {
-      List {
-        Section {
-          LabeledContent("Bundle ID") { Text(bundleID).accessibilityIdentifier("bundle-id") }
-          LabeledContent("الإصدار", value: "\(info("CFBundleShortVersionString")) (\(info("CFBundleVersion")))")
-          LabeledContent("iOS", value: UIDevice.current.systemVersion)
-        } header: {
-          Text("بعد التوقيع")
-        } footer: {
-          Text(bundleID == Self.expectedID
-            ? "المعرف ما تغيّر مع التوقيع."
-            : "أداة التوقيع غيّرت المعرف. الأصلي \(Self.expectedID). خلّه ثابت، أو التحديث ينزل كتطبيق ثاني.")
-        }
-        Section("الرخص") {
-          ForEach(Self.licenses, id: \.1) { name, file in
-            NavigationLink(name) { LicenseScreen(name: name, file: file) }
-          }
+    List {
+      Section {
+        LabeledContent("Bundle ID") { Text(bundleID).accessibilityIdentifier("bundle-id") }
+        LabeledContent("الإصدار", value: "\(info("CFBundleShortVersionString")) (\(info("CFBundleVersion")))")
+        LabeledContent("iOS", value: UIDevice.current.systemVersion)
+      } header: {
+        Text("بعد التوقيع")
+      } footer: {
+        Text(bundleID == Signing.expectedID
+          ? "المعرف ما تغيّر مع التوقيع."
+          : "أداة التوقيع غيّرت المعرف. الأصلي \(Signing.expectedID). خلّه ثابت، أو التحديث ينزل كتطبيق ثاني.")
+      }
+      Section("الرخص") {
+        ForEach(Self.licenses, id: \.1) { name, file in
+          NavigationLink(name) { LicenseScreen(name: name, file: file) }
         }
       }
-      .font(.text(16))
-      .navigationTitle("عن عدّة")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .confirmationAction) { Button("تم") { dismiss() } } }
     }
-    .tint(.action)
+    .font(.text(16))
+    .navigationTitle("الإصدار والرخص")
+    .navigationBarTitleDisplayMode(.inline)
   }
 }
 

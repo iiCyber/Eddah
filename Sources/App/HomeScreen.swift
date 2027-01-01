@@ -1,6 +1,5 @@
 import EddahData
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// The tabs of the design.
 struct HomeScreen: View {
@@ -23,12 +22,7 @@ struct HomeScreen: View {
       case .today: TodayScreen()
       case .plans: PlansScreen()
       case .library: LibraryScreen()
-      case .progress:
-        VStack(spacing: 8) {
-          Text("تطوري").font(.heading(32, heavy: true))
-          Text("هالقسم ما انبنى للحين.").font(.text(17)).foregroundStyle(Color.inkSecondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      case .progress: ProgressScreen()
       }
     }
     .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -59,8 +53,8 @@ struct HomeScreen: View {
 struct TodayScreen: View {
   @Environment(AppModel.self) private var model
   @State private var shown: PlanItem?
-  @State private var showsAbout = false
-  @State private var picksFolder = false
+  @State private var showsSettings = false
+  @State private var restores = false
   @State private var showsCycle = false
   @State private var endsRamadan = false
 
@@ -77,10 +71,10 @@ struct TodayScreen: View {
     .scrollIndicators(.hidden)
     // The clock of the phone stays readable.
     .safeAreaInset(edge: .top, spacing: 0) { Color.stage.frame(height: 0).background(Color.stage.ignoresSafeArea()) }
-    .sheet(isPresented: $showsAbout) { AboutScreen().arabic() }
+    .sheet(isPresented: $showsSettings) { SettingsScreen().arabic() }
+    .sheet(isPresented: $restores) { RestoreSheet() }
     .fullScreenCover(item: $shown) { ExerciseScreen(exercise: $0.exerciseId).arabic() }
     .sheet(isPresented: $showsCycle) { CycleSheet() }
-    .fileImporter(isPresented: $picksFolder, allowedContentTypes: [.folder]) { result in Task { await model.chooseBackupFolder(result) } }
     .alert("عندك جلسة ما انتهت", isPresented: Binding { model.forgotten != nil } set: { if !$0 { model.keepsForgottenSession = true } }) {
       if model.forgotten?.cardio != nil {
         Button("أنهها وسجّل نتيجتها") { model.endCardio() }
@@ -90,7 +84,7 @@ struct TodayScreen: View {
       Button("أكمّلها") { model.resume() }
     } message: {
       if let open = model.forgotten {
-        Text("\(open.session.dayName ?? "")، \(open.cardio == nil ? "وآخر مجموعة كانت" : "وبدت") \(open.lastActivity.formatted(.dateTime.weekday(.wide).hour().minute().locale(Locale(identifier: "ar_SA@numbers=latn"))))")
+        Text("\(open.session.dayName ?? "")، \(open.cardio == nil ? "وآخر مجموعة كانت" : "وبدت") \(dayAndTime(open.lastActivity))")
       }
     }
   }
@@ -129,7 +123,7 @@ struct TodayScreen: View {
         if let cycle = model.cycle {
           Text(model.isLightWeek ? "أسبوع خفيف" : "الأسبوع \(cycle.week) من \(cycle.of)").font(.textMedium(14)).foregroundStyle(Color.onStage)
         }
-        IconButton("gearshape", "الإعدادات") { showsAbout = true }.padding(.trailing, -10).accessibilityIdentifier("settings")
+        IconButton("gearshape", "الإعدادات") { showsSettings = true }.padding(.trailing, -10).accessibilityIdentifier("settings")
       }
       Text(title).font(.heading(42, heavy: true)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("day")
@@ -253,7 +247,11 @@ struct TodayScreen: View {
     }
     return VStack(alignment: .leading, spacing: 10) {
       Label(text, systemImage: "exclamationmark.triangle.fill").font(.textMedium(16)).fixedSize(horizontal: false, vertical: true)
-      MainButton(model.backupFolder == nil ? "اختر مجلد" : "اختر المجلد من جديد", look: .soft, height: 48) { picksFolder = true }
+      FolderButton { restores = true } label: {
+        Text(model.backupFolder == nil ? "اختر مجلد" : "اختر المجلد من جديد").font(.heading(20)).foregroundStyle(Color.deepGreen).frame(maxWidth: .infinity, minHeight: 48)
+          .background(Color.soft, in: RoundedRectangle(cornerRadius: 20))
+      }
+      .buttonStyle(.plain)
     }
     .padding(16)
     .card()

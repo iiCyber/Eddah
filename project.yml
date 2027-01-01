@@ -107,9 +107,17 @@ targets:
   EddahUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [Tests/EddahUITests]
+    sources:
+      - path: Tests/EddahUITests
+      - path: content/plans.json
+        buildPhase: resources
+      - path: content/load-types.json
+        buildPhase: resources
     dependencies:
       - target: Eddah
+      # To invent a year of training.
+      - package: EddahKit
+        products: [EddahCore, EddahData]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.iicyber.eddah.uitests

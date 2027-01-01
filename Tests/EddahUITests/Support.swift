@@ -2,10 +2,12 @@ import XCTest
 
 extension XCTestCase {
   /// Starts the app with its own history, on Tuesday, 5 January 2027 unless `now` says something else.
-  func start(fresh: Bool, now: String = "2027-01-05T15:00:00Z") -> XCUIApplication {
+  func start(fresh: Bool, now: String = "2027-01-05T15:00:00Z", _ more: [String: String] = [:], _ arguments: [String] = []) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchEnvironment = ["EDDAH_TEST": name.filter(\.isLetter), "EDDAH_NOW": now]
     if fresh { app.launchEnvironment["EDDAH_FRESH"] = "1" }
+    app.launchEnvironment.merge(more) { $1 }
+    app.launchArguments = arguments
     app.launch()
     return app
   }

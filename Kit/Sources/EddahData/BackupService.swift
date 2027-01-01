@@ -178,6 +178,9 @@ public actor BackupService {
       .sorted { $0.lastPathComponent < $1.lastPathComponent }
   }
 
+  /// When a file with our kind of name was made.
+  public nonisolated static func date(of fileName: String) -> Date? { parse(fileName)?.date }
+
   // MARK: Files
 
   private func historyID() throws -> String { try store.setting(.historyID) ?? "" }

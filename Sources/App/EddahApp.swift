@@ -54,6 +54,7 @@ struct RootScreen: View {
     @Bindable var model = model
     Group {
       switch model.screen {
+      case .welcome: WelcomeScreen()
       case .home: HomeScreen()
       case .warmup(let day): WarmupScreen(day: day)
       case .session: SessionScreen()

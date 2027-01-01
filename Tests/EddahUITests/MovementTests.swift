@@ -55,6 +55,9 @@ final class MovementTests: XCTestCase {
     app.buttons["close"].tap()
     app.swipeDown()
     app.buttons["settings"].tap()
+    app.wait("backup-status")
+    app.swipeUp()
+    app.wait("about").tap()
     let id = app.staticTexts["bundle-id"]
     XCTAssertTrue(id.waitForExistence(timeout: 10))
     // iOS reads the title and the value as one label.

@@ -2,6 +2,7 @@ import EddahCore
 import EddahData
 import Foundation
 import Observation
+import UIKit
 
 /// The time of the app. Only the tests move it.
 enum Now {
@@ -13,7 +14,7 @@ enum Now {
 /// screen is always what is stored.
 @MainActor @Observable
 final class AppModel {
-  enum Screen { case home, warmup(Int64), session, summary(SessionSummary)
+  enum Screen { case welcome, home, warmup(Int64), session, summary(SessionSummary)
     case cardioSetup(WeekDay), cardio, cardioResult, cardioSummary(CardioSummary)
   }
 
@@ -65,6 +66,11 @@ final class AppModel {
 
   private(set) var backup: BackupService.Status?
   private(set) var backupFolder: String?
+  private(set) var copiesPhotos = true
+  /// Another folder can have the same name.
+  private(set) var folderChoices = 0
+  /// Instead of the picker, only in Tests/EddahUITests.
+  let testFolder: URL?
 
   init() throws {
     let files = FileManager.default, environment = ProcessInfo.processInfo.environment
@@ -85,7 +91,10 @@ final class AppModel {
     self.content = content
     self.store = store
     backups = try BackupService(store: store, home: folder)
+    testFolder = environment["EDDAH_FOLDER"].map { URL(filePath: $0) }
     try read()
+    let isTest = environment["EDDAH_TEST"] != nil && environment["EDDAH_WELCOME"] == nil
+    if !isTest, isNew, try store.setting(.welcomed, as: Bool.self) == nil { screen = .welcome }
   }
 
   // MARK: Reading
@@ -205,6 +214,44 @@ final class AppModel {
   func cycleReport() -> Report? {
     _ = changes
     return try? store.setting(.cycleStart, as: Date.self).map { try store.report(from: store.calendar.startOfDay(for: $0), to: Now.date) }
+  }
+
+  // MARK: Progress
+
+  /// The screens ask for what they show, and again after every change.
+  private func ask<T>(_ body: () throws -> T) -> T? { _ = changes; return try? body() }
+
+  func trainedExercises() -> [String] { ask { try store.trainedExercises() } ?? [] }
+  func progress(of exercise: String) -> ExerciseProgress? { ask { try store.progress(of: exercise) } }
+  func cardioWeeks(_ count: Int) -> [CardioWeek] { ask { try store.cardioWeeks(count, at: Now.date) } ?? [] }
+  func month(of date: Date) -> MonthSummary? { ask { try store.month(of: date) } }
+  var firstTraining: Date? { ask { try store.firstTraining() } ?? nil }
+  func yearReport(_ year: Int) -> (report: Report, records: Int)? {
+    ask {
+      let start = store.calendar.date(from: DateComponents(year: year, month: 1, day: 1))!, end = store.calendar.date(from: DateComponents(year: year + 1, month: 1, day: 1))!
+      return (try store.report(from: start, to: end), try store.records(from: start, to: end).count)
+    }
+  }
+
+  func bodyLogs() -> [BodyLog] { ask { try store.bodyLogs() } ?? [] }
+  func bodyWeeks() -> [BodyWeek] { ask { try store.bodyWeeks() } ?? [] }
+  var photoFolder: URL { backups.photoFolder }
+  func log(_ body: BodyLog) -> Bool {
+    let worked = change { try store.log(body) }
+    if worked { Task { await saveBackup() } }
+    return worked
+  }
+  func delete(_ body: BodyLog) {
+    guard let id = body.id, change({ try store.deleteBodyLog(id) }) else { return }
+    if let photo = body.photo { try? FileManager.default.removeItem(at: photoFolder.appending(path: photo)) }
+    Task { await saveBackup() }
+  }
+  func addPhoto(_ data: Data?) async {
+    let jpeg = await Task.detached { data.flatMap(UIImage.init)?.fitting(2000).jpegData(compressionQuality: 0.85) }.value
+    guard let jpeg else { failure = "ما قدرنا نقرأ هالصورة. جرّب صورة ثانية."; return }
+    let name = UUID().uuidString.lowercased() + ".jpg"
+    do { try jpeg.write(to: photoFolder.appending(path: name), options: .atomic) } catch { return report(error) }
+    _ = log(BodyLog(loggedAt: Now.date, photo: name))
   }
 
   func startRamadan(_ choice: Ramadan.Choice) { changePlan { try store.startRamadan(choice, at: Now.date) } }
@@ -362,11 +409,61 @@ final class AppModel {
   func saveBackup() async {
     backup = await backups.save(at: Now.date)
     backupFolder = await backups.folderName
+    copiesPhotos = await backups.includesPhotos
   }
-  func chooseBackupFolder(_ result: Result<URL, any Error>) async {
+  /// True when copies of another history are there, and here is nothing yet: time to offer a restore.
+  func chooseBackupFolder(_ result: Result<URL, any Error>) async -> Bool {
     do {
-      _ = try await backups.choose(result.get())
+      let found = try await backups.choose(result.get())
+      folderChoices += 1
       await saveBackup()
-    } catch { failure = "ما قدرنا نستخدم هالمجلد. جرّب مجلد ثاني.\n\(error.localizedDescription)" }
+      return isNew && found.contains { !$0.isOurs }
+    } catch { failure = "ما قدرنا نستخدم هالمجلد. جرّب مجلد ثاني.\n\(error.localizedDescription)"; return false }
+  }
+  func setCopiesPhotos(_ value: Bool) {
+    copiesPhotos = value
+    Task {
+      do { try await backups.setIncludesPhotos(value) } catch { report(error) }
+      await saveBackup()
+    }
+  }
+
+  /// Newest first, and what was there before each restore.
+  func copies() async throws -> [BackupService.Copy] { backupFolder == nil ? [] : try await backups.copies() }
+  func safetyCopies() async -> [URL] { await backups.safetyCopies() }
+  func read(_ copy: BackupService.Copy) async throws -> BackupFile { try await backups.read(copy) }
+  func read(_ url: URL) throws -> BackupFile { try backups.read(url) }
+  func date(of copy: URL) -> Date? { BackupService.date(of: copy.lastPathComponent) }
+
+  /// The number of photos that were not found, or nil when nothing changed.
+  func restore(_ file: BackupFile) async -> Int? {
+    do {
+      let missing = try await backups.restore(file, at: Now.date)
+      bell.cancel()
+      coach.stop()
+      keepsForgottenSession = false
+      chosenDay = nil
+      change { try store.set(.welcomed, to: true) }
+      await saveBackup()
+      return missing
+    } catch { report(error); return nil }
+  }
+
+  func finishWelcome() { change { try store.set(.welcomed, to: true) }; screen = .home }
+
+  /// Files to share.
+  func export(csv: Bool) -> [URL]? {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "export"), day = Now.date.formatted(.iso8601.year().month().day())
+    do {
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let files: [(String, Data)] = csv
+        ? [("Eddah-sets-\(day).csv", try store.setsCSV(name: content.name)), ("Eddah-cardio-\(day).csv", try store.cardioCSV(name: content.name))]
+        : [("Eddah-\(day).json", try store.backup(at: Now.date).encoded())]
+      return try files.map { name, data in
+        let url = folder.appending(path: name)
+        try data.write(to: url, options: .atomic)
+        return url
+      }
+    } catch { failure = "ما قدرنا نجهز الملف.\n\(error.localizedDescription)"; return nil }
   }
 }

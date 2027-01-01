@@ -37,7 +37,7 @@ public final class Store: Sendable {
     case historyID = "history_id", activePlan = "active_plan", cycleStart = "cycle_start", warmup, comeback
     case comebackDeclined = "comeback_declined", lightWeek = "light_week"
     case ramadan, ramadanPast = "ramadan_past", ramadanDeclined = "ramadan_declined", afterRamadan = "after_ramadan"
-    case cardioLevels = "cardio_levels", cardioRun = "cardio_run", cardioMachine = "cardio_machine", silentCoach = "silent_coach"
+    case cardioLevels = "cardio_levels", cardioRun = "cardio_run", cardioMachine = "cardio_machine", silentCoach = "silent_coach", welcomed
   }
 
   public func setting<T: Codable>(_ key: SettingKey, as type: T.Type = T.self) throws -> T? {
