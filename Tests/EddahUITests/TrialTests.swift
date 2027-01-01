@@ -57,7 +57,8 @@ final class TrialTests: XCTestCase {
     app.buttons["info"].tap()
     let id = app.staticTexts["bundle-id"]
     XCTAssertTrue(id.waitForExistence(timeout: 10))
-    XCTAssertEqual(id.label, "com.iicyber.eddah")
+    // iOS reads the title and the value as one label.
+    XCTAssertTrue(id.label.hasSuffix("com.iicyber.eddah"), id.label)
     sleep(1)
     _ = save("6-info")
     for name in ["talktofit", "gym3d", "Baloo", "Plex"] {
