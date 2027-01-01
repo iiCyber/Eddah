@@ -29,6 +29,19 @@ targets:
       - path: Sources/App
       - path: content/muscles-ar.json
         buildPhase: resources
+      - path: content/exercises-ar.json
+        buildPhase: resources
+      - path: content/plans.json
+        buildPhase: resources
+      - path: content/core-exercises.json
+        buildPhase: resources
+      - path: content/load-types.json
+        buildPhase: resources
+      - path: content/warmup.json
+        buildPhase: resources
+      - path: Pictures
+        type: folder
+        buildPhase: resources
       - path: Data3D
         type: folder
         buildPhase: resources

@@ -106,6 +106,12 @@ def check():
     muscles = {m["name"] for e in catalog for m in e["muscles"]}
     problems += [f"no Arabic name: {m}" for m in sorted(muscles - set(content("muscles-ar.json")))]
 
+    names, loads = content("exercises-ar.json")["exercises"], content("load-types.json")
+    problems += [f"no Arabic name: {i}" for i in sorted(used - set(names))]
+    problems += [f"no load type: {i}" for i in sorted(used - set(loads))]
+    pictures = {p.name for p in (ROOT / "Pictures").iterdir()}
+    problems += [f"Pictures/: {n}" for n in sorted(pictures ^ {i + ".webp" for i in ids})]
+
     if problems:
         sys.exit("\n".join(problems))
     size = sum((TARGET / n).stat().st_size for n in present) / 1e6

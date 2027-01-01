@@ -1,0 +1,270 @@
+{
+ "version": 1,
+ "exercises": {
+  "arm-circles-front-back": {
+   "name": "دوران الذراعين"
+  },
+  "barbell-bench-press": {
+   "name": "بنش برس بالبار"
+  },
+  "barbell-hip-thrust": {
+   "name": "هب ثرست بالبار"
+  },
+  "barbell-romanian-deadlift": {
+   "name": "ديدليفت روماني بالبار"
+  },
+  "bird-dog": {
+   "name": "بيرد دوق"
+  },
+  "bodyweight-box-squat": {
+   "name": "سكوات على كرسي"
+  },
+  "bodyweight-elevated-push-up": {
+   "name": "ضغط والرجول مرفوعة"
+  },
+  "bodyweight-hip-abduction": {
+   "name": "رفع الرجل للجنب"
+  },
+  "bodyweight-knee-push-ups": {
+   "name": "ضغط على الركب"
+  },
+  "bodyweight-reverse-lunge": {
+   "name": "طعنات للخلف"
+  },
+  "bodyweight-squat": {
+   "name": "سكوات بوزن الجسم"
+  },
+  "bodyweight-step-up": {
+   "name": "طلوع الدرجة"
+  },
+  "cable-bar-curl": {
+   "name": "كيبل كيرل"
+  },
+  "cable-bar-pushdown": {
+   "name": "دفع الترايسبس بالبار"
+  },
+  "cable-crossover-rear-delt-fly": {
+   "name": "فراشة خلفية بالكيبل"
+  },
+  "cable-low-single-arm-lateral-raise": {
+   "name": "رفرفة جانبية بالكيبل"
+  },
+  "cable-low-to-high-fly": {
+   "name": "تفتيح كيبل من تحت لفوق"
+  },
+  "cable-overhead-press": {
+   "name": "ضغط كتف بالكيبل"
+  },
+  "cable-rope-face-pulls": {
+   "name": "فيس بول بالحبل"
+  },
+  "cable-rope-hammer-curl": {
+   "name": "هامر كيرل بالحبل"
+  },
+  "cable-rope-overhead-tricep-extension": {
+   "name": "ترايسبس خلف الرأس بالحبل"
+  },
+  "cable-rope-pushdown": {
+   "name": "دفع الترايسبس للأسفل"
+  },
+  "chest-supported-dumbbell-row": {
+   "name": "سحب بالدمبل والصدر مسنود"
+  },
+  "chest-supported-t-bar-row": {
+   "name": "تشست سبورتد رو"
+  },
+  "dead-bug": {
+   "name": "ديد بق"
+  },
+  "dumbbell-bench-press": {
+   "name": "بنش برس بالدمبل"
+  },
+  "dumbbell-bulgarian-split-squat": {
+   "name": "سكوات بلغاري بالدمبل"
+  },
+  "dumbbell-curl": {
+   "name": "بايسبس كيرل بالدمبل"
+  },
+  "dumbbell-goblet-squat": {
+   "name": "قوبلت سكوات"
+  },
+  "dumbbell-hammer-curl": {
+   "name": "هامر كيرل"
+  },
+  "dumbbell-incline-bench-press": {
+   "name": "إنكلاين دمبل برس",
+   "start": "الكرسي مائل حوالي 30 درجة، ورجولك ثابتة على الأرض.",
+   "move": "نزّل الدمبل بهدوء لأعلى الصدر، والكوع مايل عن جسمك حوالي 45 درجة.",
+   "breath": "خذ نفس وأنت تنزّل، وطلّعه وأنت تدفع.",
+   "mistakes": {
+    "flare": {
+     "title": "الكوع مفتوح للخارج",
+     "text": "الأحمر على المجسم يوضح مكان الغلط. فتح الكوع بالكامل يزيد الضغط على الكتف.",
+     "fix": "قرّب الكوع من جسمك، ولو ما قدرت نزّل الوزن."
+    }
+   }
+  },
+  "dumbbell-incline-hammer-curl": {
+   "name": "هامر كيرل مائل"
+  },
+  "dumbbell-lateral-raise": {
+   "name": "رفرفة جانبية بالدمبل"
+  },
+  "dumbbell-row-unilateral": {
+   "name": "سحب بالدمبل بيد وحدة"
+  },
+  "dumbbell-seated-lateral-raises": {
+   "name": "رفرفة جانبية جالس"
+  },
+  "dumbbell-seated-overhead-press": {
+   "name": "ضغط كتف بالدمبل جالس"
+  },
+  "dumbbell-seated-overhead-tricep-extension": {
+   "name": "ترايسبس فوق الراس جالس"
+  },
+  "dumbbell-seated-rear-delt-fly": {
+   "name": "رفرفة خلفية جالس"
+  },
+  "dumbbell-stiff-leg-deadlift": {
+   "name": "ديدليفت روماني بالدمبل"
+  },
+  "elbow-side-plank": {
+   "name": "بلانك جانبي"
+  },
+  "elliptical": {
+   "name": "إلبتكال"
+  },
+  "front-plank-on-elbows": {
+   "name": "بلانك"
+  },
+  "glute-bridge": {
+   "name": "رفع الحوض"
+  },
+  "high-knees-running": {
+   "name": "رفع الركب السريع"
+  },
+  "hip-circles": {
+   "name": "دوران الحوض"
+  },
+  "incline-machine-chest-press": {
+   "name": "ضغط صدر مائل بالجهاز"
+  },
+  "incline-push-up": {
+   "name": "ضغط واليدين مرفوعة"
+  },
+  "incline-treadmill-walk": {
+   "name": "مشي بارتفاع على السير"
+  },
+  "jumping-jack": {
+   "name": "جمبنق جاك"
+  },
+  "lat-pulldown": {
+   "name": "لات بول داون"
+  },
+  "leg-swings-front-to-back": {
+   "name": "مرجحة الرجل"
+  },
+  "lying-leg-curl": {
+   "name": "ليق كيرل منسدح"
+  },
+  "lying-straight-leg-raise": {
+   "name": "رفع الأرجل"
+  },
+  "machine-45-degree-back-extension": {
+   "name": "باك اكستنشن 45"
+  },
+  "machine-assisted-pull-up": {
+   "name": "عقلة بالمساعدة"
+  },
+  "machine-chest-press": {
+   "name": "ضغط صدر بالجهاز"
+  },
+  "machine-crunch": {
+   "name": "كرنش بالجهاز"
+  },
+  "machine-hack-squat": {
+   "name": "هاك سكوات"
+  },
+  "machine-hip-thrust": {
+   "name": "هب ثرست بالجهاز"
+  },
+  "machine-lateral-raise": {
+   "name": "رفرفة جانبية بالجهاز"
+  },
+  "machine-leg-extension": {
+   "name": "ليق اكستنشن"
+  },
+  "machine-leg-press": {
+   "name": "ليق برس"
+  },
+  "machine-neutral-row": {
+   "name": "سحب بالجهاز قبضة محايدة"
+  },
+  "machine-plate-loaded-leg-extension": {
+   "name": "ليق اكستنشن بالأقراص"
+  },
+  "machine-preacher-curl": {
+   "name": "بريتشر كيرل بالجهاز"
+  },
+  "machine-pulldown": {
+   "name": "سحب علوي بالجهاز"
+  },
+  "machine-seated-cable-row": {
+   "name": "سحب أرضي"
+  },
+  "machine-seated-calf-raise": {
+   "name": "رفع السمانة جالس"
+  },
+  "machine-tricep-extension": {
+   "name": "ترايسبس بالجهاز"
+  },
+  "neutral-grip-lat-pulldown": {
+   "name": "لات بول داون قبضة محايدة"
+  },
+  "push-up": {
+   "name": "ضغط بوزن الجسم"
+  },
+  "reverse-crunch": {
+   "name": "كرنش عكسي"
+  },
+  "reverse-pec-deck": {
+   "name": "فراشة عكسية بالجهاز"
+  },
+  "seated-calf-raise": {
+   "name": "رفع السمانة جالس بالدمبل"
+  },
+  "seated-dumbbell-curl": {
+   "name": "بايسبس كيرل جالس"
+  },
+  "seated-leg-curl": {
+   "name": "ليق كيرل"
+  },
+  "selectorized-overhead-press-machine": {
+   "name": "ضغط كتف بالجهاز"
+  },
+  "single-leg-standing-calf-raise": {
+   "name": "رفع السمانة برجل وحدة"
+  },
+  "smith-machine-seated-overhead-press": {
+   "name": "ضغط كتف سميث"
+  },
+  "stability-ball-leg-curl": {
+   "name": "ليق كيرل بالكرة"
+  },
+  "standing-calf-raise-machine": {
+   "name": "رفع السمانة واقف"
+  },
+  "supermans": {
+   "name": "سوبرمان"
+  },
+  "treadmill-run": {
+   "name": "جري على السير"
+  },
+  "walking-knee-hugs": {
+   "name": "ضم الركبة بالمشي"
+  },
+  "wall-sit": {
+   "name": "جلسة الجدار"
+  }
+ }
+}

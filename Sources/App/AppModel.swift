@@ -1,0 +1,238 @@
+import EddahCore
+import EddahData
+import Foundation
+import Observation
+import Player3D
+
+/// The time of the app. Only the tests move it.
+enum Now {
+  fileprivate(set) static var offset: TimeInterval = 0
+  static var date: Date { Date().addingTimeInterval(offset) }
+}
+
+/// Everything the screens show. It is read again from the database after every change, so what is on the
+/// screen is always what is stored.
+@MainActor @Observable
+final class AppModel {
+  enum Screen { case home, warmup(Int64), session, summary(SessionSummary) }
+
+  let store: Store
+  let content: Content
+  private let backups: BackupService
+  @ObservationIgnored private let bell = Bell.shared
+
+  var screen = Screen.home
+  var failure: String?
+
+  private(set) var week: [WeekDay] = []
+  private(set) var cycle: (week: Int, of: Int)?
+  private(set) var warmup: [WarmupMove] = []
+  /// The day on the start screen. nil is today.
+  private(set) var chosenDay: Int?
+  private(set) var items: [PlanItem] = []
+
+  private(set) var open: OpenSession?
+  /// Of the exercise that is next.
+  private(set) var profile: ExerciseProfile?
+  private(set) var suggestion: Suggestion?
+  /// Explain the buttons before the very first set.
+  private(set) var isNew = false
+  var keepsForgottenSession = false
+
+  private(set) var backup: BackupService.Status?
+  private(set) var backupFolder: String?
+
+  init() throws {
+    let files = FileManager.default, environment = ProcessInfo.processInfo.environment
+    var folder = try files.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+    // Used by Tests/EddahUITests: its own history, and a day that does not change.
+    if let test = environment["EDDAH_TEST"] {
+      folder.append(path: "test-" + test)
+      if environment["EDDAH_FRESH"] != nil { try? files.removeItem(at: folder) }
+      if let date = environment["EDDAH_NOW"].flatMap({ try? Date($0, strategy: .iso8601) }) { Now.offset = date.timeIntervalSinceNow }
+    } else { folder.append(path: "Eddah") }
+    try files.createDirectory(at: folder, withIntermediateDirectories: true)
+
+    let content = try Content()
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .autoupdatingCurrent
+    let store = try Store(path: folder.appending(path: "eddah.sqlite").path, loadTypes: content.loadTypes, calendar: calendar)
+    try store.addPlans(from: content.file("plans.json"))
+    self.content = content
+    self.store = store
+    backups = try BackupService(store: store, home: folder)
+    try read()
+  }
+
+  // MARK: Reading
+
+  private func read() throws {
+    let now = Now.date
+    week = try store.week(at: now)
+    cycle = try store.cycle(at: now)
+    warmup = try store.setting(.warmup) ?? content.warmup
+    items = try day?.plan.id.map { try store.items(of: $0) } ?? []
+    open = try store.openSession()
+    profile = try open?.current.map { try store.profile(of: $0.exerciseId) }
+    suggestion = try open?.current.map { try store.suggestion(for: $0, at: now) }
+    isNew = try !store.hasLoggedSets()
+  }
+
+  /// Runs a change and shows what is stored after it. Nothing fails silently.
+  @discardableResult
+  private func change(_ body: () throws -> Void) -> Bool {
+    var worked = true
+    do { try body() } catch { worked = false; report(error) }
+    do { try read() } catch { worked = false; report(error) }
+    return worked
+  }
+  private func report(_ error: any Error) { failure = "ما انحفظ آخر تغيير.\n\(error)" }
+
+  /// The day can be another one by now, and a rest can be over.
+  func cameBack() {
+    change {}
+    if case .home = screen { Task { await saveBackup() } }
+  }
+
+  var today: WeekDay? { week.first(where: \.isToday) }
+  var day: WeekDay? { chosenDay.flatMap { id in week.first { $0.id == id } } ?? today }
+  var forgotten: OpenSession? { keepsForgottenSession ? nil : open.flatMap { $0.isForgotten(at: Now.date) ? $0 : nil } }
+
+  // MARK: The day
+
+  func choose(_ day: WeekDay) { chosenDay = day.isToday ? nil : day.id; change {} }
+
+  func begin(_ day: Int64) {
+    if change({ try store.start(day: day, at: Now.date) }) { chosenDay = nil; screen = .session }
+  }
+  func resume() { keepsForgottenSession = true; screen = .session }
+
+  func setWarmup(_ moves: [WarmupMove]?) { change { try store.set(.warmup, to: moves) } }
+
+  /// Ends the session with what is there.
+  func finish(at end: Date = Now.date) {
+    let id = open?.session.id
+    var summary: SessionSummary?
+    let worked = change {
+      try store.finish(at: end)
+      // One without sets is gone.
+      summary = try? id.map { try store.summary(of: $0, at: end) }
+    }
+    guard worked else { return }
+    bell.cancel()
+    keepsForgottenSession = false
+    screen = summary.map(Screen.summary) ?? .home
+    Task { await saveBackup() }
+  }
+
+  func showSummary(of session: Int64) {
+    change { screen = .summary(try store.summary(of: session, at: Now.date)) }
+  }
+
+  // MARK: The set
+
+  func log(_ set: LoggedSet, for exercise: SessionExercise) {
+    guard change({ try store.log(set, for: exercise.id!, at: Now.date) }) else { return }
+    bell.tap()
+    scheduleRest()
+  }
+  func update(_ set: SetLog) { change { try store.update(set) }; scheduleRest() }
+  func delete(_ set: SetLog) { change { try store.deleteSet(set.id!) }; scheduleRest() }
+
+  func extendRest() { change { try store.extendRest(by: 30) }; scheduleRest() }
+  func endRest() { change { try store.endRest() }; bell.cancel() }
+  /// The rest is over while the app is open.
+  func restIsOver() {
+    bell.ring()
+    if open?.justFinished == nil { endRest() } else { bell.cancel() }
+  }
+
+  /// For when the phone is locked.
+  private func scheduleRest() {
+    guard let open, let next = open.current, let end = open.session.restEnds, end > Now.date else { return bell.cancel() }
+    let weight = suggestion?.weight.map { "، \($0.text)" } ?? ""
+    let text = open.justFinished == nil ? "المجموعة \(open.currentSet ?? 1)\(weight)" : "التالي: \(name(next))\(weight)"
+    bell.schedule(after: end.timeIntervalSince(Now.date), text: text)
+  }
+
+  func nextTime(_ exercise: SessionExercise) -> Suggestion? { try? store.nextTime(for: exercise, at: Now.date) }
+
+  // MARK: The exercise
+
+  func postpone(_ exercise: SessionExercise) { change { try store.postpone(exercise.id!) } }
+  func skip(_ exercise: SessionExercise, _ skipped: Bool = true) { change { try store.skip(exercise.id!, skipped) } }
+
+  /// The original first, when this is already a replacement.
+  func substitutes(for exercise: SessionExercise) -> [String] {
+    let original = exercise.originalExerciseId ?? exercise.exerciseId
+    let here = Set(open?.exercises.filter { !$0.skipped }.map(\.exerciseId) ?? [])
+    return ([original] + (content.substitutes[original] ?? [])).filter { $0 != exercise.exerciseId && !here.contains($0) }
+  }
+  func replace(_ exercise: SessionExercise, with other: String, always: Bool) {
+    let worked = change { try store.replace(exercise.id!, with: other, name: content.texts[other]?.name, always: always, at: Now.date) }
+    if worked && always { Task { await saveBackup() } }
+  }
+
+  func profile(of exercise: String) -> ExerciseProfile? { try? store.profile(of: exercise) }
+  func save(_ profile: ExerciseProfile) { change { try store.save(profile) } }
+
+  func name(_ exercise: SessionExercise) -> String { exercise.name ?? content.name(exercise.exerciseId) }
+
+  // MARK: Backup
+
+  func saveBackup() async {
+    backup = await backups.save(at: Now.date)
+    backupFolder = await backups.folderName
+  }
+  func chooseBackupFolder(_ result: Result<URL, any Error>) async {
+    do {
+      _ = try await backups.choose(result.get())
+      await saveBackup()
+    } catch { failure = "ما قدرنا نستخدم هالمجلد. جرّب مجلد ثاني.\n\(error.localizedDescription)" }
+  }
+}
+
+/// The files of `content/`, and the exercises of the 3D project.
+struct Content {
+  struct Text: Decodable {
+    struct Mistake: Decodable { let title, text, fix: String }
+    let name: String
+    let start, move, breath: String?
+    let mistakes: [String: Mistake]?
+  }
+
+  let library: ExerciseLibrary
+  let exercises: [String: Exercise]
+  let texts: [String: Text]
+  let muscles: [String: String]
+  let substitutes: [String: [String]]
+  let loadTypes: [String: LoadType]
+  let warmup: [WarmupMove]
+  private let folder: URL
+
+  init() throws {
+    guard let folder = Bundle.main.resourceURL else { throw CocoaError(.fileNoSuchFile) }
+    self.folder = folder
+    func read<T: Decodable>(_ name: String, _ type: T.Type = T.self) throws -> T {
+      try JSONDecoder().decode(T.self, from: Data(contentsOf: folder.appending(path: name)))
+    }
+    struct Texts: Decodable { let exercises: [String: Text] }
+    struct Core: Decodable { let substitutes: [String: [String]] }
+    library = ExerciseLibrary(folder: folder.appending(path: "Data3D"))
+    exercises = Dictionary(uniqueKeysWithValues: try library.exercises().map { ($0.id, $0) })
+    texts = try read("exercises-ar.json", Texts.self).exercises
+    muscles = try read("muscles-ar.json")
+    substitutes = try read("core-exercises.json", Core.self).substitutes
+    loadTypes = try read("load-types.json")
+    warmup = try WarmupMove.all(from: Data(contentsOf: folder.appending(path: "warmup.json")))
+  }
+
+  func file(_ name: String) throws -> Data { try Data(contentsOf: folder.appending(path: name)) }
+  func picture(_ exercise: String) -> String { folder.appending(path: "Pictures/\(exercise).webp").path }
+  func name(_ exercise: String) -> String { texts[exercise]?.name ?? exercises[exercise]?.name ?? exercise }
+
+  /// docs/SPEC.md section 9: less than 0.35 is not mentioned.
+  func muscles(of exercise: String, main: Bool) -> [String] {
+    (exercises[exercise]?.muscles ?? []).filter { main ? $0.share >= 0.85 : (0.35..<0.85).contains($0.share) }.map { muscles[$0.name] ?? $0.name }
+  }
+}

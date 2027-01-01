@@ -34,7 +34,7 @@ public final class Store: Sendable {
   // MARK: Settings
 
   public enum SettingKey: String, Sendable, CaseIterable {
-    case historyID = "history_id", activePlan = "active_plan", comeback
+    case historyID = "history_id", activePlan = "active_plan", cycleStart = "cycle_start", warmup, comeback
   }
 
   public func setting<T: Codable>(_ key: SettingKey, as type: T.Type = T.self) throws -> T? {
@@ -134,13 +134,13 @@ public final class Store: Sendable {
   public func history(of exercise: String, limit: Int = 1000) throws -> [PastSession] {
     try db.read { try Self.history(exercise, limit: limit, $0) }
   }
-  private static func history(_ exercise: String, limit: Int, _ db: Database) throws -> [PastSession] {
+  private static func history(_ exercise: String, limit: Int, including session: Int64? = nil, _ db: Database) throws -> [PastSession] {
     let sessions = try Row.fetchAll(db, sql: """
       SELECT s.id, s.started_at, e.mode, e.sets FROM session s
       LEFT JOIN session_exercise e ON e.session_id = s.id AND e.exercise_id = :exercise
-      WHERE s.ended_at IS NOT NULL AND s.id IN (SELECT session_id FROM set_log WHERE exercise_id = :exercise)
+      WHERE (s.ended_at IS NOT NULL OR s.id = :session) AND s.id IN (SELECT session_id FROM set_log WHERE exercise_id = :exercise)
       ORDER BY s.started_at DESC, s.id DESC LIMIT :limit
-      """, arguments: ["exercise": exercise, "limit": limit])
+      """, arguments: ["exercise": exercise, "limit": limit, "session": session])
     return try sessions.reversed().map { row in
       let sets = try SetLog.filter(Column("session_id") == row["id"] as Int64 && Column("exercise_id") == exercise)
         .order(Column("position")).fetchAll(db).map(\.logged)
@@ -173,6 +173,7 @@ public final class Store: Sendable {
       var session = Session(kind: day.type == .cardio ? .cardio : .resistance, startedAt: now, planId: plan.id,
                             planName: plan.name, dayName: day.name, weekday: day.weekday)
       try session.insert(db)
+      if try Self.setting(.cycleStart, Date.self, db) == nil { try Self.set(.cycleStart, now, db) }
       for item in try Self.items(of: day.id!, db) {
         let today = lightWeek ? .lightWeek : try self.today(item.exerciseId, now, db)
         let mode: SessionMode = switch today { case .normal: .normal; case .lightWeek: .light; case .comeback: .comeback }
@@ -310,17 +311,31 @@ public final class Store: Sendable {
 
   private func finishCalibration(of exercise: String, plan: String?, at date: Date, _ db: Database) throws {
     var profile = try profile(exercise, db)
-    guard profile.calibratedAt == nil else { return }
+    guard profile.calibratedAt == nil, try calibrationIsOver(exercise, plan: plan, with: nil, db) else { return }
+    profile.calibratedAt = date
+    try profile.save(db)
+  }
+
+  /// `session` also counts when it is still open.
+  private func calibrationIsOver(_ exercise: String, plan: String?, with session: Int64?, _ db: Database) throws -> Bool {
     let perWeek = try Int.fetchOne(db, sql: """
       SELECT count(DISTINCT d.id) FROM plan_item i JOIN plan_day d ON d.id = i.plan_day_id WHERE i.exercise_id = ? AND d.plan_id = ?
       """, arguments: [exercise, plan]) ?? 0
     let sessions = try Int.fetchOne(db, sql: """
       SELECT count(DISTINCT session_id) FROM set_log WHERE exercise_id = ? AND NOT is_warmup AND weight IS NOT NULL
-      AND session_id IN (SELECT id FROM session WHERE ended_at IS NOT NULL)
-      """, arguments: [exercise]) ?? 0
-    guard sessions >= ExerciseContext.calibrationSessions(perWeek: perWeek) else { return }
-    profile.calibratedAt = date
-    try profile.save(db)
+      AND session_id IN (SELECT id FROM session WHERE ended_at IS NOT NULL OR id = ?)
+      """, arguments: [exercise, session]) ?? 0
+    return sessions >= ExerciseContext.calibrationSessions(perWeek: perWeek)
+  }
+
+  func nextTime(_ exercise: SessionExercise, _ now: Date, _ db: Database) throws -> Suggestion {
+    let profile = try profile(exercise.exerciseId, db), id = exercise.exerciseId
+    let plan = try Session.fetchOne(db, key: exercise.sessionId)?.planId
+    let comeback = try Self.setting(.comeback, Comeback.self, db)?.relief(today: now, lastDone: now, calendar: calendar)
+    let calibrated = try profile.calibratedAt != nil || calibrationIsOver(id, plan: plan, with: exercise.sessionId, db)
+    return ExerciseContext(profile: profile.load, target: SetTarget(sets: exercise.sets, min: exercise.min, max: exercise.max, unit: exercise.unit),
+                           history: try Self.history(id, limit: 12, including: exercise.sessionId, db), isCalibrated: calibrated,
+                           today: comeback.map { .comeback($0) } ?? .normal).firstSet()
   }
 
   @discardableResult
@@ -379,6 +394,14 @@ public struct OpenSession: Hashable, Sendable {
   public var current: SessionExercise? { exercises.first { !$0.skipped && working($0).count < $0.sets } }
   /// From 1.
   public var currentSet: Int? { current.map { working($0).count + 1 } }
+  /// The exercise that was just completed, until the user goes on. It is read from what is stored, so it is also right after a restart.
+  public var justFinished: SessionExercise? {
+    guard session.restStartedAt != nil, let last = sets.last(where: { !$0.isWarmup }),
+          let exercise = exercises.first(where: { $0.exerciseId == last.exerciseId }) else { return nil }
+    return working(exercise).count >= exercise.sets ? exercise : nil
+  }
+  /// Propose a light set only before the very first one.
+  public var mayWarmUp: Bool { sets.isEmpty }
   public var lastActivity: Date { sets.map(\.loggedAt).max() ?? session.startedAt }
   /// Ask whether to end it at `lastActivity`.
   public func isForgotten(at now: Date) -> Bool { now.timeIntervalSince(lastActivity) > 4 * 3600 }

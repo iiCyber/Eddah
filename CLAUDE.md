@@ -35,6 +35,8 @@ Personal iPhone workout tracker for one user, Nawaf. Arabic only, RTL, offline.
 - `project.yml`: XcodeGen project. `Sources/App`, `Sources/Player3D` (vendored player, its README lists our changes), `Tests`
 - `Kit/`: Swift package without UI. `EddahCore` (weight rules), `EddahData` (GRDB store, backups). `swift test --package-path Kit` also works on Linux
 - `content/load-types.json`: dumbbell, plates, stack and so on for the 85 core exercises
+- `content/exercises-ar.json`: Arabic names and texts, for now only the names of the 85
+- `Pictures/`: still picture of every exercise, made by `tools/pictures/make.mjs`
 - `Data3D/`: male 3D data. Never edit by hand, use `tools/import-data`
 - `.github/workflows/build.yml`: all checks. `[release]` in the commit message publishes the IPA, bump `VERSION` and `project.yml` first
 

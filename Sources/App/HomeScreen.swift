@@ -1,0 +1,242 @@
+import EddahData
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The tabs of the design. Three of them are still to be built.
+struct HomeScreen: View {
+  enum Tab: String, CaseIterable {
+    case today = "اليوم", plans = "الجداول", library = "المكتبة", progress = "تطوري"
+    var icon: String {
+      switch self {
+      case .today: "dumbbell.fill"
+      case .plans: "calendar"
+      case .library: "figure.arms.open"
+      case .progress: "chart.bar.fill"
+      }
+    }
+  }
+  @State private var tab = Tab.today
+
+  var body: some View {
+    Group {
+      if tab == .today { TodayScreen() } else {
+        VStack(spacing: 8) {
+          Text(tab.rawValue).font(.heading(32, heavy: true))
+          Text("هالقسم ما انبنى للحين.").font(.text(17)).foregroundStyle(Color.inkSecondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      }
+    }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      HStack(spacing: 4) {
+        ForEach(Tab.allCases, id: \.self) { item in
+          Button { tab = item } label: {
+            VStack(spacing: 3) {
+              Image(systemName: item.icon).font(.system(size: 20, weight: .medium)).frame(height: 24)
+              Text(item.rawValue).font(tab == item ? .textBold(13) : .textMedium(13)).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(tab == item ? Color.action : .inkSecondary)
+            .contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .accessibilityAddTraits(tab == item ? .isSelected : [])
+        }
+      }
+      .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+      .padding(.horizontal, 14).padding(.top, 6)
+      .background { Rectangle().fill(.white).overlay(alignment: .top) { Color.line.frame(height: 1) }.ignoresSafeArea() }
+    }
+  }
+}
+
+/// Design: design/source/Main.dc.html
+struct TodayScreen: View {
+  @Environment(AppModel.self) private var model
+  @State private var shown: PlanItem?
+  @State private var showsAbout = false
+  @State private var picksFolder = false
+
+  var body: some View {
+    ScrollView {
+      VStack(spacing: 0) {
+        stage
+        if let backup = model.backup, backup.needsAttention { warning(backup).padding(.horizontal, 20).padding(.top, 18) }
+        WeekStrip().padding(.horizontal, 20).padding(.top, 18)
+        list.padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
+      }
+    }
+    .scrollIndicators(.hidden)
+    // The clock of the phone stays readable.
+    .safeAreaInset(edge: .top, spacing: 0) { Color.stage.frame(height: 0).background(Color.stage.ignoresSafeArea()) }
+    .sheet(isPresented: $showsAbout) { AboutScreen().arabic() }
+    .fullScreenCover(item: $shown) { ExerciseScreen(exercise: $0.exerciseId).arabic() }
+    .fileImporter(isPresented: $picksFolder, allowedContentTypes: [.folder]) { result in Task { await model.chooseBackupFolder(result) } }
+    .alert("عندك جلسة ما انتهت", isPresented: Binding { model.forgotten != nil } set: { if !$0 { model.keepsForgottenSession = true } }) {
+      Button("أنهها بوقت آخر مجموعة") { if let open = model.forgotten { model.finish(at: open.lastActivity) } }
+      Button("أكمّلها") { model.resume() }
+    } message: {
+      if let open = model.forgotten {
+        Text("\(open.session.dayName ?? "")، وآخر مجموعة كانت \(open.lastActivity.formatted(.dateTime.weekday(.wide).hour().minute().locale(Locale(identifier: "ar_SA@numbers=latn"))))")
+      }
+    }
+  }
+
+  // MARK: Top
+
+  private var isOpen: Bool { model.open != nil }
+  private var title: String { model.open?.session.dayName ?? model.day?.plan.title ?? "" }
+  private var subtitle: String {
+    if let open = model.open {
+      let left = open.exercises.filter { !$0.skipped && open.working($0).count < $0.sets }.count
+      return left == 0 ? "خلصت كل التمارين" : "باقي \(exercises(left))"
+    }
+    guard let day = model.day else { return "" }
+    switch day.plan.type {
+    case .rest: return "ما عليك شي"
+    case .cardio: return day.plan.cardioMinutes.map { minutes($0) } ?? ""
+    case .resistance: return exercises(model.items.count) + (day.hasCardioAfter ? " وبعدها كارديو خفيف" : "")
+    }
+  }
+  private var hero: String? {
+    if let open = model.open { return (open.current ?? open.exercises.last)?.exerciseId }
+    guard let day = model.day else { return nil }
+    return day.plan.type == .cardio ? "incline-treadmill-walk" : model.items.first?.exerciseId
+  }
+
+  private var stage: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 4) {
+        Text("عدّة").font(.heading(26, heavy: true)).foregroundStyle(Color.deepGreen)
+        Spacer()
+        if let cycle = model.cycle {
+          Text("الأسبوع \(cycle.week) من \(cycle.of)").font(.textMedium(14)).foregroundStyle(Color.onStage)
+        }
+        IconButton("gearshape", "الإعدادات") { showsAbout = true }.padding(.trailing, -10).accessibilityIdentifier("settings")
+      }
+      Text(title).font(.heading(42, heavy: true)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("day")
+      Text(subtitle).font(.textMedium(16)).foregroundStyle(Color.onStage)
+      Group {
+        if let hero { ExercisePicture(exercise: hero).frame(maxWidth: 290, maxHeight: 220) }
+      }
+      .frame(maxWidth: .infinity, minHeight: hero == nil ? 40 : 232, alignment: .trailing)
+      .padding(.bottom, 44)
+    }
+    .padding(.horizontal, 20)
+    .onStage()
+    .overlay(alignment: .bottom) { action.padding(.horizontal, 20).offset(y: 28) }
+    .padding(.bottom, 28)
+  }
+
+  @ViewBuilder private var action: some View {
+    if isOpen {
+      MainButton("كمّل التمرين", icon: "play.fill") { model.resume() }.shadow(color: .deepGreen.opacity(0.22), radius: 9, y: 8).accessibilityIdentifier("start")
+    } else if let day = model.day, day.plan.type == .resistance {
+      if day.isDone {
+        MainButton("خلصت. شوف الملخص", look: .soft) { if let id = day.session { model.showSummary(of: id) } }.accessibilityIdentifier("summary")
+      } else {
+        MainButton(day.isToday ? "ابدأ بالإحماء" : "سوّه اليوم", icon: "play.fill") { if let id = day.plan.id { model.screen = .warmup(id) } }
+          .shadow(color: .deepGreen.opacity(0.22), radius: 9, y: 8)
+          .accessibilityIdentifier("start")
+      }
+    } else if model.day?.plan.type == .cardio {
+      Text("تسجيل الكارديو ما انبنى للحين").font(.textMedium(15)).foregroundStyle(Color.inkSecondary)
+        .frame(maxWidth: .infinity, minHeight: 58).background(.white, in: RoundedRectangle(cornerRadius: 20))
+    }
+  }
+
+  // MARK: Backup
+
+  /// It stays until a copy worked: docs/SPEC.md section 11.
+  private func warning(_ status: BackupService.Status) -> some View {
+    let text = switch status {
+    case .noFolder: "النسخ الاحتياطي مو مفعّل. لو انحذف التطبيق يروح سجلك."
+    case .failed(let problem, _): problem.text
+    default: "ما فيه نسخة احتياطية للحين."
+    }
+    return VStack(alignment: .leading, spacing: 10) {
+      Label(text, systemImage: "exclamationmark.triangle.fill").font(.textMedium(16)).fixedSize(horizontal: false, vertical: true)
+      MainButton(model.backupFolder == nil ? "اختر مجلد" : "اختر المجلد من جديد", look: .soft, height: 48) { picksFolder = true }
+    }
+    .padding(16)
+    .card()
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("backup-warning")
+  }
+
+  // MARK: Exercises
+
+  private var list: some View {
+    VStack(spacing: 0) {
+      ForEach(model.items) { item in
+        Button { shown = item } label: {
+          row(item.exerciseId, item.name ?? model.content.name(item.exerciseId),
+              model.content.muscles(of: item.exerciseId, main: true).joined(separator: " و"), item.target)
+        }
+        .buttonStyle(.plain)
+      }
+      if let day = model.day, day.hasCardioAfter {
+        row("incline-treadmill-walk", "كارديو خفيف", "السير أو الإلبتكال", day.plan.cardioMinutes.map { "\($0) د" } ?? "")
+      }
+    }
+  }
+
+  private func row(_ exercise: String, _ name: String, _ part: String, _ amount: String) -> some View {
+    HStack(spacing: 14) {
+      ExerciseTile(exercise: exercise)
+      VStack(alignment: .leading, spacing: 1) {
+        Text(name).font(.textBold(17))
+        Text(part).font(.text(14)).foregroundStyle(Color.inkSecondary)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      Text(amount).font(.heading(17)).fixedSize()
+    }
+    .padding(.vertical, 8)
+    .overlay(alignment: .bottom) { Color.line.frame(height: 1) }
+    .contentShape(Rectangle())
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// A plate is a day with weights, a circle is cardio, nothing is rest.
+struct WeekStrip: View {
+  @Environment(AppModel.self) private var model
+
+  var body: some View {
+    HStack(spacing: 0) {
+      ForEach(model.week) { day in
+        let isShown = day.id == model.day?.id
+        Button { model.choose(day) } label: {
+          VStack(spacing: 4) {
+            HStack(spacing: 3) {
+              switch day.plan.type {
+              case .resistance:
+                Disc(state: state(day, day.lifted), width: 22, height: 54, radius: 9, line: 3.5)
+                if day.hasCardioAfter { Disc(state: state(day, day.ranCardio), width: 16, height: 16, radius: 8, line: 3.5) }
+              case .cardio: Disc(state: state(day, day.ranCardio), width: 34, height: 34, radius: 17, line: 3.5)
+              case .rest: EmptyView()
+              }
+            }
+            .frame(height: 56)
+            Text(day.plan.shortName).font(isShown ? .textBold(13) : .text(13)).lineLimit(1).minimumScaleFactor(0.7)
+              .foregroundStyle(isShown ? Color.deepGreen : .inkSecondary)
+            Capsule().fill(isShown ? Color.action : .clear).frame(width: 18, height: 3)
+          }
+          .frame(maxWidth: .infinity)
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(model.open != nil)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(day.plan.shortName)، \(day.plan.title)\(day.isDone ? "، تم" : "")\(day.isToday ? "، اليوم" : "")")
+        .accessibilityAddTraits(isShown ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("day-\(day.id)")
+      }
+    }
+    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    .background(alignment: .top) { Capsule().fill(Color.rail).frame(height: 8).padding(.top, 24).padding(.horizontal, 4) }
+  }
+
+  private func state(_ day: WeekDay, _ done: Bool) -> Disc.State { done ? .done : day.isToday ? .now : .upcoming }
+}

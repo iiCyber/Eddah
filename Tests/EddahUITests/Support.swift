@@ -1,0 +1,40 @@
+import XCTest
+
+extension XCTestCase {
+  /// Starts the app with its own history, on Tuesday, 5 January 2027 unless `now` says something else.
+  func start(fresh: Bool, now: String = "2027-01-05T15:00:00Z") -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchEnvironment = ["EDDAH_TEST": name.filter(\.isLetter), "EDDAH_NOW": now]
+    if fresh { app.launchEnvironment["EDDAH_FRESH"] = "1" }
+    app.launch()
+    return app
+  }
+
+  /// SHOTS is a folder on the Mac.
+  @discardableResult
+  func save(_ name: String) -> XCUIScreenshot {
+    let shot = XCUIScreen.main.screenshot()
+    if let folder = ProcessInfo.processInfo.environment["SHOTS"] {
+      do { try shot.pngRepresentation.write(to: URL(filePath: folder).appending(path: name + ".png")) }
+      catch { XCTFail("\(error)") }
+    }
+    return shot
+  }
+
+  /// The question of iOS about notifications.
+  func allowNotifications() {
+    let button = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "السماح", "سماح"])).firstMatch
+    if button.waitForExistence(timeout: 8) { button.tap() }
+  }
+}
+
+extension XCUIApplication {
+  func text(_ id: String) -> String { staticTexts[id].firstMatch.label }
+  func number(_ id: String) -> String { buttons[id].value as? String ?? "-" }
+  @discardableResult
+  func wait(_ id: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+    let element = descendants(matching: .any)[id].firstMatch
+    XCTAssertTrue(element.waitForExistence(timeout: 30), "no \(id): \(debugDescription)", file: file, line: line)
+    return element
+  }
+}

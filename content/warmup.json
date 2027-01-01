@@ -4,37 +4,44 @@
   {
    "exercise": "jumping-jack",
    "name_ar": "جمبنق جاك",
-   "seconds": 45
+   "seconds": 45,
+   "cue_ar": "نط بخفة وارفع يدينك لفوق."
   },
   {
    "exercise": "arm-circles-front-back",
    "name_ar": "دوران الذراعين",
-   "seconds": 40
+   "seconds": 40,
+   "cue_ar": "دواير واسعة، وظهرك مستقيم."
   },
   {
    "exercise": "hip-circles",
    "name_ar": "دوران الحوض",
-   "seconds": 40
+   "seconds": 40,
+   "cue_ar": "افتح الركبة للخارج بهدوء."
   },
   {
    "exercise": "leg-swings-front-to-back",
    "name_ar": "مرجحة الرجل",
-   "seconds": 45
+   "seconds": 45,
+   "cue_ar": "قدّام وورا بدون ما تميل."
   },
   {
    "exercise": "walking-knee-hugs",
    "name_ar": "ضم الركبة بالمشي",
-   "seconds": 45
+   "seconds": 45,
+   "cue_ar": "قرّب الركبة لصدرك وامش."
   },
   {
    "exercise": "bodyweight-squat",
    "name_ar": "سكوات بوزن الجسم",
-   "seconds": 45
+   "seconds": 45,
+   "cue_ar": "انزل بهدوء والكعب على الأرض."
   },
   {
    "exercise": "high-knees-running",
    "name_ar": "رفع الركب السريع",
-   "seconds": 40
+   "seconds": 40,
+   "cue_ar": "ارفع الركبة لمستوى الحوض."
   }
  ]
 }

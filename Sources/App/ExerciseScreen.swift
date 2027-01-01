@@ -4,13 +4,22 @@ import SwiftUI
 /// Design: design/source/Exercise.dc.html
 struct ExerciseScreen: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var trial: TrialExercise?
+  @Environment(\.dismiss) private var dismiss
+  @Environment(AppModel.self) private var model
+  let exercise: String
   @State private var failure: String?
   @State private var ready = false
   @State private var playing = true
   @State private var slow = false
   @State private var wrong = false
-  @State private var showsInfo = false
+
+  private var data: Exercise? { model.content.exercises[exercise] }
+  private var text: Content.Text? { model.content.texts[exercise] }
+  private var name: String { model.content.name(exercise) }
+  /// The first mistake that is explained in Arabic.
+  private var explained: (mistake: Exercise.Mistake, text: Content.Text.Mistake)? {
+    data?.mistakes.lazy.compactMap { mistake in text?.mistakes?[mistake.id].map { (mistake, $0) } }.first
+  }
 
   var body: some View {
     GeometryReader { screen in
@@ -23,9 +32,9 @@ struct ExerciseScreen: View {
           .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36))
         ScrollView {
           VStack(alignment: .leading, spacing: 18) {
-            formPicker
+            if explained != nil { formPicker }
             if wrong { mistake } else { correct }
-            Text("الشرح غير مراجع للحين")
+            Text(text?.start == nil ? "شرح التمرين ما انكتب للحين" : "الشرح غير مراجع للحين")
               .font(.text(14))
               .foregroundStyle(Color.inkSecondary)
           }
@@ -40,35 +49,21 @@ struct ExerciseScreen: View {
     }
     .background(Color.page.ignoresSafeArea())
     .foregroundStyle(Color.ink)
-    .sheet(isPresented: $showsInfo) {
-      TrialInfoScreen().environment(\.layoutDirection, .rightToLeft)
-    }
-    .task {
-      if reduceMotion { playing = false }
-      do {
-        trial = try await Task.detached { try TrialExercise.load() }.value
-      } catch { failure = String(describing: error) }
-    }
+    .onAppear { if reduceMotion { playing = false } }
   }
 
   private var stage: some View {
     VStack(spacing: 0) {
       HStack(spacing: 4) {
-        Text(TrialExercise.name)
+        IconButton("chevron.backward", "رجوع") { dismiss() }.accessibilityIdentifier("close")
+        Text(name)
           .font(.heading(28, heavy: true))
           .lineLimit(1)
           .minimumScaleFactor(0.6)
           .accessibilityAddTraits(.isHeader)
         Spacer(minLength: 8)
-        Button { showsInfo = true } label: {
-          Image(systemName: "info.circle")
-            .font(.system(size: 22, weight: .semibold))
-            .frame(width: 44, height: 44)
-        }
-        .accessibilityLabel("عن النسخة التجريبية")
-        .accessibilityIdentifier("info")
       }
-      .padding(.horizontal, 20)
+      .padding(.leading, 10).padding(.trailing, 20)
 
       player.frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -112,9 +107,9 @@ struct ExerciseScreen: View {
       }
       .padding(20)
       .accessibilityIdentifier("failure")
-    } else if let trial {
-      ExercisePlayer(trial.exercise, library: trial.library, playing: playing, speed: slow ? 0.5 : 1,
-                     mistake: wrong ? trial.mistake : nil, theme: wrong ? .blush : .mint, accent: .muscle,
+    } else if let data {
+      ExercisePlayer(data, library: model.content.library, playing: playing, speed: slow ? 0.5 : 1,
+                     mistake: wrong ? explained?.mistake : nil, theme: wrong ? .blush : .mint, accent: .muscle,
                      onReady: { ready = true }, onError: { failure = String(describing: $0) })
         .opacity(ready ? 1 : 0)
         .overlay { if !ready { ProgressView() } }
@@ -126,7 +121,7 @@ struct ExerciseScreen: View {
             .allowsHitTesting(false)
         }
         .accessibilityElement()
-        .accessibilityLabel(wrong ? "مجسم يوضح الغلط: \(TrialExercise.mistakeTitle)" : "مجسم يؤدي التمرين بالشكل الصحيح")
+        .accessibilityLabel(wrong ? "مجسم يوضح الغلط: \(explained?.text.title ?? "")" : "مجسم يؤدي التمرين بالشكل الصحيح")
         .accessibilityValue(ready ? "" : "يحمّل")
         .accessibilityIdentifier("player")
     }
@@ -157,19 +152,19 @@ struct ExerciseScreen: View {
   }
 
   @ViewBuilder private var correct: some View {
-    if let trial {
-      VStack(alignment: .leading, spacing: 10) {
-        muscles(trial.primary, role: "أساسية", color: .muscle)
-        muscles(trial.helpers, role: "مساعدة", color: .muscleHelper)
-      }
+    VStack(alignment: .leading, spacing: 10) {
+      muscles(model.content.muscles(of: exercise, main: true), role: "أساسية", color: .muscle)
+      muscles(model.content.muscles(of: exercise, main: false), role: "مساعدة", color: .muscleHelper)
     }
     VStack(alignment: .leading, spacing: 12) {
-      ForEach(TrialExercise.steps, id: \.0) { title, text in
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-          Text(title).font(.textBold(17)).foregroundStyle(Color.deepGreen).frame(minWidth: 52, alignment: .leading)
-          Text(text).font(.text(17)).fixedSize(horizontal: false, vertical: true)
+      ForEach([("البداية", text?.start), ("الحركة", text?.move), ("النفس", text?.breath)], id: \.0) { title, step in
+        if let step {
+          HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(title).font(.textBold(17)).foregroundStyle(Color.deepGreen).frame(minWidth: 52, alignment: .leading)
+            Text(step).font(.text(17)).fixedSize(horizontal: false, vertical: true)
+          }
+          .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
       }
     }
   }
@@ -183,12 +178,14 @@ struct ExerciseScreen: View {
     }
   }
 
-  private var mistake: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Text(TrialExercise.mistakeTitle).font(.heading(26)).accessibilityAddTraits(.isHeader)
-      Text(TrialExercise.mistakeText).font(.text(17))
-      (Text("صححها: ").font(.textBold(17)).foregroundStyle(Color.deepGreen) + Text(TrialExercise.mistakeFix).font(.text(17)))
+  @ViewBuilder private var mistake: some View {
+    if let text = explained?.text {
+      VStack(alignment: .leading, spacing: 8) {
+        Text(text.title).font(.heading(26)).accessibilityAddTraits(.isHeader)
+        Text(text.text).font(.text(17))
+        (Text("صححها: ").font(.textBold(17)).foregroundStyle(Color.deepGreen) + Text(text.fix).font(.text(17)))
+      }
+      .fixedSize(horizontal: false, vertical: true)
     }
-    .fixedSize(horizontal: false, vertical: true)
   }
 }
