@@ -23,6 +23,7 @@ struct Content {
     struct Source: Decodable, Hashable { let name, url: String }
     let sources: [Source]
     let date: String
+    let notes: String?
   }
   /// One card of the library.
   struct Entry: Identifiable {

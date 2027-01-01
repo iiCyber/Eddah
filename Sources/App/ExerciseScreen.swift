@@ -226,7 +226,15 @@ struct ExerciseScreen: View {
     VStack(alignment: .leading, spacing: 4) {
       if let review = model.content.reviews[exercise] {
         Label("مراجع على مصادر", systemImage: "checkmark.seal").font(.textBold(14)).foregroundStyle(Color.deepGreen)
-        ForEach(review.sources, id: \.self) { Text($0.name).font(.text(13)).environment(\.layoutDirection, .leftToRight) }
+        if let notes = review.notes { Text(notes).font(.text(14)).fixedSize(horizontal: false, vertical: true) }
+        HStack(spacing: 18) {
+          // Opens Safari: the app itself has no network code.
+          ForEach(review.sources, id: \.self) { source in
+            if let url = URL(string: source.url) {
+              Link(source.name, destination: url).font(.text(14)).underline().frame(minHeight: 44)
+            }
+          }
+        }
       } else {
         Text("غير مراجع").font(.textBold(14))
         if text?.start == nil { Text("شرح الخطوات موجود لتمارين الجداول وبدائلها بس.").font(.text(14)) }

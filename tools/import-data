@@ -115,6 +115,13 @@ def check():
     problems += [f"{i}: not complete" for i, t in texts.items() if not t.get("name") or t.get("tool") not in TOOLS or t.get("place") not in PLACES]
     names = [t["name"] for t in texts.values()]
     problems += [f"two exercises with one name: {n}" for n in sorted({n for n in names if names.count(n) > 1})]
+    # Marked reviewed only with two sources of different publishers and the Arabic steps (CLAUDE.md rule 9).
+    steps = {i for i, t in texts.items() if t.get("start") and t.get("move") and t.get("breath")}
+    problems += [f"no Arabic steps: {i}" for i in core["core"] if i not in steps]
+    for i, review in content("reviews.json")["reviews"].items():
+        sources = review.get("sources", [])
+        if i not in steps or not review.get("date") or len({s["name"] for s in sources}) < 2 or not all(s["url"].startswith("https://") for s in sources):
+            problems.append(f"reviews.json: {i}")
     pictures = {p.name for p in (ROOT / "Pictures").iterdir()}
     problems += [f"Pictures/: {n}" for n in sorted(pictures ^ {i + ".webp" for i in ids})]
 
