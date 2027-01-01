@@ -14,12 +14,15 @@ enum Now {
 /// screen is always what is stored.
 @MainActor @Observable
 final class AppModel {
-  enum Screen { case home, warmup(Int64), session, summary(SessionSummary) }
+  enum Screen { case home, warmup(Int64), session, summary(SessionSummary)
+    case cardioSetup(WeekDay), cardio, cardioResult, cardioSummary(CardioSummary)
+  }
 
   let store: Store
   let content: Content
   private let backups: BackupService
   @ObservationIgnored private let bell = Bell.shared
+  @ObservationIgnored private let coach = Coach.shared
 
   var screen = Screen.home
   var failure: String?
@@ -30,6 +33,11 @@ final class AppModel {
   /// The day on the start screen. nil is today.
   private(set) var chosenDay: Int?
   private(set) var items: [PlanItem] = []
+
+  private(set) var cardioLevels = CardioLevels.suggested
+  /// The one of the last time.
+  private(set) var cardioMachine = CardioMachine.treadmill
+  private(set) var silentCoach = false
 
   private(set) var open: OpenSession?
   /// Of the exercise that is next.
@@ -77,6 +85,9 @@ final class AppModel {
     open = try store.openSession()
     profile = try open?.current.map { try store.profile(of: $0.exerciseId) }
     suggestion = try open?.current.map { try store.suggestion(for: $0, at: now) }
+    cardioLevels = try store.setting(.cardioLevels) ?? .suggested
+    cardioMachine = try store.setting(.cardioMachine) ?? .treadmill
+    silentCoach = try store.setting(.silentCoach) ?? false
     isNew = try !store.hasLoggedSets()
     changes += 1
   }
@@ -94,6 +105,8 @@ final class AppModel {
   /// The day can be another one by now, and a rest can be over.
   func cameBack() {
     change {}
+    followCardio()
+    if case .cardio = screen { showCardio() }
     if case .home = screen { Task { await saveBackup() } }
   }
 
@@ -108,7 +121,10 @@ final class AppModel {
   func begin(_ day: Int64) {
     if change({ try store.start(day: day, at: Now.date) }) { chosenDay = nil; screen = .session }
   }
-  func resume() { keepsForgottenSession = true; screen = .session }
+  func resume() {
+    keepsForgottenSession = true
+    if open?.session.kind == .cardio { showCardio() } else { screen = .session }
+  }
 
   func setWarmup(_ moves: [WarmupMove]?) { change { try store.set(.warmup, to: moves) } }
 
@@ -131,6 +147,83 @@ final class AppModel {
   func showSummary(of session: Int64) {
     change { screen = .summary(try store.summary(of: session, at: Now.date)) }
   }
+
+  // MARK: Cardio
+
+  func startCardio(_ program: CardioProgram, on machine: CardioMachine, minutes: Int?, day: Int64?) {
+    let now = Now.date
+    let run = CardioRun(machine: machine, program: program, phases: program.phases(on: machine, levels: cardioLevels, minutes: minutes), at: now)
+    guard change({
+      try store.startCardio(run, name: program.title, day: day, at: now)
+      try store.set(.cardioMachine, to: machine)
+    }) else { return }
+    chosenDay = nil
+    screen = .cardio
+    followCardio()
+    if !run.isFree { coach.say(run.words(0), silent: silentCoach) }
+  }
+
+  func save(_ levels: CardioLevels, for machine: CardioMachine) -> Bool {
+    var levels = levels
+    if !levels.known.contains(machine) { levels.known.append(machine) }
+    return change { try store.set(.cardioLevels, to: levels) }
+  }
+
+  func toggleCoach() { change { try store.set(.silentCoach, to: !silentCoach) }; followCardio() }
+
+  /// Pause, or go on.
+  func toggleCardio() { update { $0.isPaused ? $0.resume(at: $1) : $0.pause(at: $1) } }
+  func skipPhase() {
+    update { $0.skip(at: $1) }
+    if let run = open?.cardio, let index = run.current(at: Now.date)?.index { coach.say(run.words(index), silent: silentCoach) }
+  }
+  /// Stops the clock. What was done is entered next.
+  func endCardio() {
+    update { $0.pause(at: $1) }
+    keepsForgottenSession = true
+    if open?.cardio != nil { screen = .cardioResult }
+  }
+
+  private func update(_ body: (inout CardioRun, Date) -> Void) {
+    guard var run = open?.cardio else { return }
+    body(&run, Now.date)
+    change { try store.update(run) }
+    followCardio()
+  }
+
+  private func showCardio() {
+    guard let run = open?.cardio else { return }
+    screen = run.isOver(at: Now.date) ? .cardioResult : .cardio
+  }
+
+  /// The voice and the notifications of the phases that are still to come.
+  private func followCardio() {
+    guard let run = open?.cardio else { return coach.stop() }
+    let now = Now.date
+    let calls = run.changes(after: now).map { Coach.Call(after: $0.date.timeIntervalSince(now), text: run.words($0.index)) }
+    coach.follow(calls, title: run.program.title, silent: silentCoach) { [weak self] in
+      if let self, case .cardio = self.screen { self.showCardio() }
+    }
+  }
+
+  func finishCardio(_ result: CardioResult) {
+    var summary: CardioSummary?
+    guard change({ summary = try store.cardioSummary(of: store.finishCardio(result, at: Now.date).id!) }) else { return }
+    leaveCardio()
+    screen = summary.map(Screen.cardioSummary) ?? .home
+    Task { await saveBackup() }
+  }
+  func cancelCardio() {
+    guard change({ try store.cancelCardio() }) else { return }
+    leaveCardio()
+    screen = .home
+  }
+  private func leaveCardio() {
+    coach.stop()
+    keepsForgottenSession = false
+  }
+
+  func showCardioSummary(of session: Int64) { change { screen = .cardioSummary(try store.cardioSummary(of: session)) } }
 
   // MARK: The set
 

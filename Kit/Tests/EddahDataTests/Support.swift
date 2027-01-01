@@ -43,13 +43,16 @@ extension Store {
   func content() throws -> [String: BackupFile.Table] { try backup(at: sunday).tables }
 }
 
+func steady(_ program: CardioProgram = .steady, on machine: CardioMachine = .treadmill, at start: Date) -> CardioRun {
+  CardioRun(machine: machine, program: program, phases: program.phases(on: machine, levels: .suggested), at: start)
+}
+
 /// A bit of everything, invented.
 func makeFullStore() throws -> Store {
   let store = try makeStore()
   for week in 0..<2 { for (offset, weekday) in [(0, 1), (2, 3), (4, 5)] { try store.train(weekday, at: after(days: week * 7 + offset), weight: 42.5) } }
-  let cardio = try store.startCardio(name: "كارديو", at: after(days: 15))
-  try store.log(CardioLog(sessionId: cardio.id!, exerciseId: "treadmill-run", program: "steady", seconds: 2700, distanceKm: 4.35, peak: 6, effort: .talk, loggedAt: after(days: 15, minutes: 45)))
-  try store.finish(at: after(days: 15, minutes: 45))
+  try store.startCardio(steady(at: after(days: 15)), name: "كارديو", at: after(days: 15))
+  try store.finishCardio(CardioResult(seconds: 2700, distanceKm: 4.35, peak: 6, effort: .talk), at: after(days: 15, minutes: 45))
   try store.log(BodyLog(loggedAt: after(days: 15), weightKg: 70.1, measurements: ["waist": 80.5], photo: "one.jpg"))
   var profile = try store.profile(of: "lat-pulldown")
   profile.load = LoadProfile(type: .stack, unit: .lb, scale: .list([12.5, 25, 37.5]))

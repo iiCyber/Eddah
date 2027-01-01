@@ -61,7 +61,64 @@ extension PlanDay {
     switch type {
     case .rest: "راحة"
     case .resistance: name ?? "مقاومة"
-    case .cardio: switch cardioProgram { case "intervals": "كارديو فترات"; case "steady": "كارديو ثابت"; default: name ?? "كارديو" }
+    case .cardio: cardioProgram.flatMap(CardioProgram.init)?.title ?? name ?? "كارديو"
     }
+  }
+}
+
+extension CardioMachine {
+  var name: String { self == .treadmill ? "السير" : "الإلبتكال" }
+  var grade: String { self == .treadmill ? "الارتفاع" : "المقاومة" }
+}
+
+extension CardioLevel {
+  var name: String { switch self { case .light: "خفيف"; case .medium: "متوسط"; case .strong: "قوي" } }
+  var meaning: String {
+    switch self {
+    case .light: "تقدر تسولف بدون تعب"
+    case .medium: "تتكلم بجمل قصيرة"
+    case .strong: "بالكاد تقول كلمتين"
+    }
+  }
+}
+
+extension CardioLog.Effort {
+  var name: String { switch self { case .talk: "أقدر أسولف"; case .broken: "كلمات متقطعة"; case .none: "ما أقدر أتكلم" } }
+}
+
+extension CardioProgram {
+  var title: String {
+    switch self {
+    case .steady: "كارديو ثابت"
+    case .intervals: "كارديو فترات"
+    case .climb: "برنامج صعود"
+    case .light: "كارديو خفيف"
+    case .free: "كارديو حر"
+    }
+  }
+  func about(on machine: CardioMachine) -> String {
+    switch self {
+    case .steady: "مستوى متوسط من أوله لآخره"
+    case .intervals: "دقيقة قوي ودقيقتين خفيف، 8 مرات"
+    case .climb: machine == .treadmill ? "الارتفاع يزيد وينقص كل 3 دقايق" : "المقاومة تزيد وتنقص كل 3 دقايق"
+    case .light: "مستوى خفيف بعد الحديد"
+    case .free: "عداد بس، وأنت تتحكم"
+    }
+  }
+  func picture(on machine: CardioMachine) -> String {
+    machine == .elliptical ? machine.exercise : self == .climb || self == .light ? "incline-treadmill-walk" : machine.exercise
+  }
+}
+
+extension CardioRun {
+  /// What the voice says when a phase starts. The index after the last phase is the end.
+  func words(_ index: Int) -> String {
+    guard phases.indices.contains(index) else { return "خلص البرنامج. هدّي السرعة شوي شوي." }
+    let phase = phases[index], start = phase.level.map { "مستوى \($0.name). " } ?? ""
+    let grade = "\(machine.grade) \(number(phase.setting.grade))"
+    if phase.level == nil, index > 0 {
+      return phases[index - 1].setting.grade == phase.setting.grade ? "اثبت على \(grade)." : "\(grade)."
+    }
+    return start + (phase.setting.speed.map { "السرعة \(number($0))، و\(grade)." } ?? "\(grade).")
   }
 }

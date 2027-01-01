@@ -11,10 +11,21 @@ public struct WeekDay: Hashable, Sendable, Identifiable {
   public let lifted, ranCardio: Bool
   /// The last session with weights of this day, for its summary.
   public let session: Int64?
+  public let cardioSession: Int64?
   public var id: Int { plan.weekday }
   public var isDone: Bool { plan.type == .cardio ? ranCardio : lifted }
   /// The light cardio that comes after the weights.
   public var hasCardioAfter: Bool { plan.type == .resistance && plan.cardioProgram != nil }
+}
+
+/// A session on a machine, and what it can be compared with.
+public struct CardioSummary: Hashable, Sendable {
+  public let session: Session
+  public let log: CardioLog
+  /// All cardio from Sunday on, whatever the machine.
+  public let secondsThisWeek: Int
+  /// The last time with the same machine and the same program.
+  public let previous: CardioLog?
 }
 
 /// What a session was, for the screen at its end.
@@ -85,7 +96,7 @@ extension Store {
         let ours = sessions.filter { $0["weekday"] == day.weekday }
         return WeekDay(plan: day, date: calendar.date(byAdding: .day, value: day.weekday - 1, to: sunday)!, isToday: day.weekday == today,
                        lifted: ours.contains { $0["lifted"] }, ranCardio: ours.contains { $0["ran"] },
-                       session: ours.last { $0["lifted"] }?["id"])
+                       session: ours.last { $0["lifted"] }?["id"], cardioSession: ours.last { $0["ran"] }?["id"])
       }
     }
   }
@@ -96,6 +107,20 @@ extension Store {
     let start: Date = try setting(.cycleStart) ?? now
     let days = calendar.dateComponents([.day], from: sunday(before: start), to: sunday(before: now)).day ?? 0
     return (min(plan.weeks, max(0, days / 7) + 1), plan.weeks)
+  }
+
+  public func cardioSummary(of session: Int64) throws -> CardioSummary {
+    try db.read { db in
+      guard let row = try Session.fetchOne(db, key: session),
+            let log = try CardioLog.filter(Column("session_id") == session).order(Column("id").desc).fetchOne(db) else { throw Failure.notFound }
+      let sunday = sunday(before: row.startedAt), end = calendar.date(byAdding: .day, value: 7, to: sunday)!
+      let seconds = try Int.fetchOne(db, sql: """
+        SELECT coalesce(sum(c.seconds), 0) FROM cardio_log c JOIN session s ON s.id = c.session_id WHERE s.started_at >= ? AND s.started_at < ?
+        """, arguments: [sunday, end]) ?? 0
+      let previous = try CardioLog.filter(Column("exercise_id") == log.exerciseId && Column("program") == log.program && Column("logged_at") < log.loggedAt)
+        .order(Column("logged_at").desc).fetchOne(db)
+      return CardioSummary(session: row, log: log, secondsThisWeek: seconds, previous: previous)
+    }
   }
 
   public func hasLoggedSets() throws -> Bool { try db.read { try !SetLog.filter(!Column("is_warmup")).isEmpty($0) } }

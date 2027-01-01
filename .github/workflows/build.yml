@@ -83,7 +83,15 @@ jobs:
           compression-level: 0
           retention-days: 14
 
+  # Two computers, because these tests wait for real clocks.
   simulator:
+    name: simulator-${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: sessions, tests: "-only-testing:EddahUITests/SessionTests" }
+          - { part: rest, tests: "-skip-testing:EddahUITests/SessionTests" }
     runs-on: macos-26
     timeout-minutes: 40
     steps:
@@ -95,7 +103,7 @@ jobs:
           set -o pipefail
           mkdir -p shots
           ID=$(tools/simulator)
-          TEST_RUNNER_SHOTS="$PWD/shots" xcodebuild test -project Eddah.xcodeproj -scheme Eddah -destination "id=$ID" \
+          TEST_RUNNER_SHOTS="$PWD/shots" xcodebuild test -project Eddah.xcodeproj -scheme Eddah -destination "id=$ID" ${{ matrix.tests }} \
             -derivedDataPath DerivedData $UNSIGNED 2>&1 | tee test.log | grep -E "error|Test Case|TEST" || { tail -80 test.log; exit 1; }
       - name: Small copies of the pictures in the log
         if: always()
@@ -110,7 +118,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shots
+          name: shots-${{ matrix.part }}
           path: shots
           retention-days: 14
 

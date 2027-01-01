@@ -120,6 +120,19 @@ public struct SetLog: StoredRow, Identifiable {
   }
 }
 
+/// What the user enters at the end.
+public struct CardioResult: Hashable, Sendable {
+  public var seconds: Int
+  public var distanceKm, peak: Double?
+  public var effort: CardioLog.Effort?
+  public init(seconds: Int, distanceKm: Double? = nil, peak: Double? = nil, effort: CardioLog.Effort? = nil) {
+    self.seconds = seconds
+    self.distanceKm = distanceKm
+    self.peak = peak
+    self.effort = effort
+  }
+}
+
 public struct CardioLog: StoredRow, Identifiable {
   public static let databaseTableName = "cardio_log"
   /// Can talk, broken words, cannot talk.

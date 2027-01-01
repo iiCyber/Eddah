@@ -67,7 +67,7 @@ import Testing
   @Test func onlyOneSessionIsOpen() throws {
     let store = try makeStore()
     try store.start(day: store.day(1), at: sunday)
-    #expect(throws: Store.Failure.sessionIsOpen) { try store.startCardio(at: sunday) }
+    #expect(throws: Store.Failure.sessionIsOpen) { try store.startCardio(steady(at: sunday), at: sunday) }
     try store.finish(at: after(minutes: 1))
     #expect(try store.openSession() == nil)
     #expect(try store.db.read { try Session.fetchCount($0) } == 0)  // nothing was done

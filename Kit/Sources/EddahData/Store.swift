@@ -35,6 +35,7 @@ public final class Store: Sendable {
 
   public enum SettingKey: String, Sendable, CaseIterable {
     case historyID = "history_id", activePlan = "active_plan", cycleStart = "cycle_start", warmup, comeback
+    case cardioLevels = "cardio_levels", cardioRun = "cardio_run", cardioMachine = "cardio_machine", silentCoach = "silent_coach"
   }
 
   public func setting<T: Codable>(_ key: SettingKey, as type: T.Type = T.self) throws -> T? {
@@ -338,19 +339,55 @@ public final class Store: Sendable {
                            today: comeback.map { .comeback($0) } ?? .normal).firstSet()
   }
 
+  /// Starts a session on a machine. `day` is the day of the plan it belongs to, also for the light cardio after the weights.
   @discardableResult
-  public func startCardio(name: String? = nil, at now: Date) throws -> Session {
+  public func startCardio(_ run: CardioRun, name: String? = nil, day: Int64? = nil, at now: Date) throws -> Session {
     try db.write { db in
       guard try Self.openSession(db) == nil else { throw Failure.sessionIsOpen }
       var session = Session(kind: .cardio, startedAt: now, dayName: name)
+      if let day {
+        guard let day = try PlanDay.fetchOne(db, key: day), let plan = try Plan.fetchOne(db, key: day.planId) else { throw Failure.notFound }
+        (session.planId, session.planName, session.weekday) = (plan.id, plan.name, day.weekday)
+        if try Self.setting(.cycleStart, Date.self, db) == nil { try Self.set(.cycleStart, now, db) }
+      }
       try session.insert(db)
+      try Self.set(.cardioRun, run, db)
       return session
     }
   }
-  @discardableResult
-  public func log(_ cardio: CardioLog) throws -> CardioLog {
-    try db.write { db in var row = cardio; try row.insert(db); return row }
+
+  /// Pause, go on, or the next phase.
+  public func update(_ run: CardioRun) throws {
+    try db.write { db in
+      guard try Self.openSession(db)?.kind == .cardio else { throw Failure.noOpenSession }
+      try Self.set(.cardioRun, run, db)
+    }
   }
+
+  /// Saves the result and ends the session in one step.
+  @discardableResult
+  public func finishCardio(_ result: CardioResult, at end: Date) throws -> Session {
+    try db.write { db in
+      guard var session = try Self.openSession(db), session.kind == .cardio, let run = try Self.setting(.cardioRun, CardioRun.self, db) else { throw Failure.noOpenSession }
+      var log = CardioLog(sessionId: session.id!, exerciseId: run.machine.exercise, program: run.program.rawValue, seconds: result.seconds,
+                          distanceKm: result.distanceKm, peak: result.peak, effort: result.effort, loggedAt: end)
+      try log.insert(db)
+      session.endedAt = end
+      try session.update(db)
+      try Self.set(.cardioRun, CardioRun?.none, db)
+      return session
+    }
+  }
+
+  /// Throws away a session that is not finished.
+  public func cancelCardio() throws {
+    try db.write { db in
+      guard let session = try Self.openSession(db), session.kind == .cardio else { throw Failure.noOpenSession }
+      try session.delete(db)
+      try Self.set(.cardioRun, CardioRun?.none, db)
+    }
+  }
+
   @discardableResult
   public func log(_ body: BodyLog) throws -> BodyLog {
     try db.write { db in var row = body; try row.insert(db); return row }
@@ -382,9 +419,12 @@ public struct OpenSession: Hashable, Sendable {
   public let session: Session
   public let exercises: [SessionExercise]
   public let sets: [SetLog]
+  /// Only in a cardio session.
+  public let cardio: CardioRun?
 
   init(_ session: Session, _ db: Database) throws {
     self.session = session
+    cardio = session.kind == .cardio ? try Store.setting(.cardioRun, CardioRun.self, db) : nil
     exercises = try SessionExercise.filter(Column("session_id") == session.id).order(Column("position"), Column("id")).fetchAll(db)
     sets = try SetLog.filter(Column("session_id") == session.id).order(Column("position")).fetchAll(db)
   }
@@ -402,7 +442,7 @@ public struct OpenSession: Hashable, Sendable {
   }
   /// Propose a light set only before the very first one.
   public var mayWarmUp: Bool { sets.isEmpty }
-  public var lastActivity: Date { sets.map(\.loggedAt).max() ?? session.startedAt }
+  public var lastActivity: Date { sets.map(\.loggedAt).max() ?? cardio?.resumedAt ?? session.startedAt }
   /// Ask whether to end it at `lastActivity`.
   public func isForgotten(at now: Date) -> Bool { now.timeIntervalSince(lastActivity) > 4 * 3600 }
 }

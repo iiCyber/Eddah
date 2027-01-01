@@ -69,6 +69,8 @@ targets:
           UIColorName: Stage
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Light
+        # The voice of the cardio programs while the phone is locked.
+        UIBackgroundModes: [audio]
         UIAppFonts:
           - BalooBhaijaan2-Bold.ttf
           - BalooBhaijaan2-ExtraBold.ttf

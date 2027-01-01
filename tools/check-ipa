@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as folder:
     info = plistlib.loads((app / "Info.plist").read_bytes())
     wanted = {"CFBundleIdentifier": "com.iicyber.eddah", "CFBundleShortVersionString": version, "CFBundleVersion": build,
               "MinimumOSVersion": "18.0", "UIDeviceFamily": [1], "CFBundleExecutable": "Eddah", "CFBundleDisplayName": "عدّة",
-              "CFBundleSupportedPlatforms": ["iPhoneOS"]}
+              "CFBundleSupportedPlatforms": ["iPhoneOS"], "UIBackgroundModes": ["audio"]}
     for key, value in wanted.items():
         assert info.get(key) == value, f"{key} is {info.get(key)}, expected {value}"
 

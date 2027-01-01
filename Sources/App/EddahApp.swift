@@ -58,6 +58,10 @@ struct RootScreen: View {
       case .warmup(let day): WarmupScreen(day: day)
       case .session: SessionScreen()
       case .summary(let summary): SummaryScreen(summary: summary)
+      case .cardioSetup(let day): CardioSetupScreen(day: day)
+      case .cardio: if let run = model.open?.cardio { CardioScreen(run: run) } else { HomeScreen() }
+      case .cardioResult: if let run = model.open?.cardio { CardioResultScreen(run: run) } else { HomeScreen() }
+      case .cardioSummary(let summary): CardioSummaryScreen(summary: summary)
       }
     }
     .background(Color.page.ignoresSafeArea())

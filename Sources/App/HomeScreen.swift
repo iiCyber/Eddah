@@ -73,11 +73,15 @@ struct TodayScreen: View {
     .fullScreenCover(item: $shown) { ExerciseScreen(exercise: $0.exerciseId).arabic() }
     .fileImporter(isPresented: $picksFolder, allowedContentTypes: [.folder]) { result in Task { await model.chooseBackupFolder(result) } }
     .alert("عندك جلسة ما انتهت", isPresented: Binding { model.forgotten != nil } set: { if !$0 { model.keepsForgottenSession = true } }) {
-      Button("أنهها بوقت آخر مجموعة") { if let open = model.forgotten { model.finish(at: open.lastActivity) } }
+      if model.forgotten?.cardio != nil {
+        Button("أنهها وسجّل نتيجتها") { model.endCardio() }
+      } else {
+        Button("أنهها بوقت آخر مجموعة") { if let open = model.forgotten { model.finish(at: open.lastActivity) } }
+      }
       Button("أكمّلها") { model.resume() }
     } message: {
       if let open = model.forgotten {
-        Text("\(open.session.dayName ?? "")، وآخر مجموعة كانت \(open.lastActivity.formatted(.dateTime.weekday(.wide).hour().minute().locale(Locale(identifier: "ar_SA@numbers=latn"))))")
+        Text("\(open.session.dayName ?? "")، \(open.cardio == nil ? "وآخر مجموعة كانت" : "وبدت") \(open.lastActivity.formatted(.dateTime.weekday(.wide).hour().minute().locale(Locale(identifier: "ar_SA@numbers=latn"))))")
       }
     }
   }
@@ -87,6 +91,7 @@ struct TodayScreen: View {
   private var isOpen: Bool { model.open != nil }
   private var title: String { model.open?.session.dayName ?? model.day?.plan.title ?? "" }
   private var subtitle: String {
+    if let run = model.open?.cardio { return run.isOver(at: Now.date) ? "خلص البرنامج، باقي تسجّل النتيجة" : run.isPaused ? "موقّف مؤقتًا" : "شغال الحين" }
     if let open = model.open {
       let left = open.exercises.filter { !$0.skipped && open.working($0).count < $0.sets }.count
       return left == 0 ? "خلصت كل التمارين" : "باقي \(exercises(left))"
@@ -99,6 +104,7 @@ struct TodayScreen: View {
     }
   }
   private var hero: String? {
+    if let run = model.open?.cardio { return run.program.picture(on: run.machine) }
     if let open = model.open { return (open.current ?? open.exercises.last)?.exerciseId }
     guard let day = model.day else { return nil }
     return day.plan.type == .cardio ? "incline-treadmill-walk" : model.items.first?.exerciseId
@@ -131,18 +137,30 @@ struct TodayScreen: View {
 
   @ViewBuilder private var action: some View {
     if isOpen {
-      MainButton("كمّل التمرين", icon: "play.fill") { model.resume() }.shadow(color: .deepGreen.opacity(0.22), radius: 9, y: 8).accessibilityIdentifier("start")
+      MainButton(model.open?.cardio == nil ? "كمّل التمرين" : "كمّل الكارديو", icon: "play.fill") { model.resume() }.shadow(color: .deepGreen.opacity(0.22), radius: 9, y: 8).accessibilityIdentifier("start")
     } else if let day = model.day, day.plan.type == .resistance {
       if day.isDone {
-        MainButton("خلصت. شوف الملخص", look: .soft) { if let id = day.session { model.showSummary(of: id) } }.accessibilityIdentifier("summary")
+        HStack(spacing: 10) {
+          if day.isToday, day.hasCardioAfter, !day.ranCardio {
+            MainButton("ابدأ الكارديو") { model.screen = .cardioSetup(day) }.accessibilityIdentifier("start")
+            MainButton("الملخص", look: .soft) { if let id = day.session { model.showSummary(of: id) } }.frame(width: 124).accessibilityIdentifier("summary")
+          } else {
+            MainButton("خلصت. شوف الملخص", look: .soft) { if let id = day.session { model.showSummary(of: id) } }.accessibilityIdentifier("summary")
+          }
+        }
       } else {
         MainButton(day.isToday ? "ابدأ بالإحماء" : "سوّه اليوم", icon: "play.fill") { if let id = day.plan.id { model.screen = .warmup(id) } }
           .shadow(color: .deepGreen.opacity(0.22), radius: 9, y: 8)
           .accessibilityIdentifier("start")
       }
-    } else if model.day?.plan.type == .cardio {
-      Text("تسجيل الكارديو ما انبنى للحين").font(.textMedium(15)).foregroundStyle(Color.inkSecondary)
-        .frame(maxWidth: .infinity, minHeight: 58).background(.white, in: RoundedRectangle(cornerRadius: 20))
+    } else if let day = model.day, day.plan.type == .cardio {
+      if day.isDone {
+        MainButton("خلصت. شوف الملخص", look: .soft) { if let id = day.cardioSession { model.showCardioSummary(of: id) } }.accessibilityIdentifier("summary")
+      } else {
+        MainButton(day.isToday ? "ابدأ الكارديو" : "سوّه اليوم", icon: "play.fill") { model.screen = .cardioSetup(day) }
+          .shadow(color: .deepGreen.opacity(0.22), radius: 9, y: 8)
+          .accessibilityIdentifier("start")
+      }
     }
   }
 
@@ -177,7 +195,11 @@ struct TodayScreen: View {
         .buttonStyle(.plain)
       }
       if let day = model.day, day.hasCardioAfter {
-        row("incline-treadmill-walk", "كارديو خفيف", "السير أو الإلبتكال", day.plan.cardioMinutes.map { "\($0) د" } ?? "")
+        Button { if day.ranCardio, let id = day.cardioSession { model.showCardioSummary(of: id) } else if model.open == nil { model.screen = .cardioSetup(day) } } label: {
+          row("incline-treadmill-walk", "كارديو خفيف", day.ranCardio ? "تم" : "السير أو الإلبتكال", day.plan.cardioMinutes.map { "\($0) د" } ?? "")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("cardio-after")
       }
     }
   }

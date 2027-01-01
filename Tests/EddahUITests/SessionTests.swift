@@ -37,7 +37,7 @@ final class SessionTests: XCTestCase {
     XCTAssertEqual(app.text("day"), "فل بودي 1")
     XCTAssertEqual(app.buttons["start"].label, "سوّه اليوم")
     app.buttons["day-2"].tap()
-    XCTAssertFalse(app.buttons["start"].exists)
+    XCTAssertEqual(app.text("day"), "كارديو فترات")
     save("02-cardio-day")
     app.buttons["day-3"].tap()
 
