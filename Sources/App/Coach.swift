@@ -16,7 +16,8 @@ final class Coach {
   }
 
   static let shared = Coach()
-  private let speaker = Speaker()
+  /// Only loaded for cardio, because the voices of iOS take time.
+  private lazy var speaker = Speaker()
   private let center = UNUserNotificationCenter.current()
   /// Fixed names, so those of an app that was closed are found too. A program has at most 18 phases.
   private let ids = (0..<32).map { "cardio-\($0)" }
@@ -137,6 +138,8 @@ final class Coach {
 private final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
   private let synthesizer = AVSpeechSynthesizer()
   private var done: (() -> Void)?
+  /// The best one that is installed: the user can download better ones in the settings of iOS.
+  private lazy var voice = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("ar") }.max { $0.quality.rawValue < $1.quality.rawValue }
   var isSpeaking: Bool { synthesizer.isSpeaking }
 
   override init() {
@@ -146,8 +149,7 @@ private final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
   /// false when there is no Arabic voice.
   func say(_ text: String, done: @escaping () -> Void) -> Bool {
-    // The best one that is installed: the user can download better ones in the settings of iOS.
-    guard let voice = AVSpeechSynthesisVoice.speechVoices().filter({ $0.language.hasPrefix("ar") }).max(by: { $0.quality.rawValue < $1.quality.rawValue }) else { return false }
+    guard let voice else { return false }
     synthesizer.stopSpeaking(at: .immediate)
     self.done = done
     let utterance = AVSpeechUtterance(string: text)

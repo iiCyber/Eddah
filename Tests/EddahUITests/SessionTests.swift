@@ -140,7 +140,9 @@ final class SessionTests: XCTestCase {
     save("12-summary-early")
     XCTAssertTrue(app.staticTexts["ما كمّلته"].exists)
     app.buttons["done"].tap()
-    XCTAssertEqual(app.wait("summary").label, "خلصت. شوف الملخص")
+    XCTAssertEqual(app.wait("summary").label, "الملخص")
+    // The light cardio of this day is still to come.
+    XCTAssertEqual(app.buttons["start"].label, "ابدأ الكارديو")
     save("13-today-done")
   }
 

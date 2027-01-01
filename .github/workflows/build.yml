@@ -104,7 +104,7 @@ jobs:
           mkdir -p shots
           ID=$(tools/simulator)
           TEST_RUNNER_SHOTS="$PWD/shots" xcodebuild test -project Eddah.xcodeproj -scheme Eddah -destination "id=$ID" ${{ matrix.tests }} \
-            -derivedDataPath DerivedData $UNSIGNED 2>&1 | tee test.log | grep -E "error|Test Case|TEST" || { tail -80 test.log; exit 1; }
+            -derivedDataPath DerivedData $UNSIGNED 2>&1 | tee test.log | grep -E "error|Test Case|TEST" || { grep -E "t = |Test Case|error" test.log | grep -vE "Checking|Check for|Find the|Wait for"; tail -80 test.log; exit 1; }
       - name: Small copies of the pictures in the log
         if: always()
         run: |

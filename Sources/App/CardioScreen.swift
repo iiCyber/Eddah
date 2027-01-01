@@ -185,10 +185,6 @@ struct CardioScreen: View {
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
     .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
-    .confirmationDialog("تنهي الجلسة الحين؟", isPresented: $asksEnd, titleVisibility: .visible) {
-      Button("أنهِ الجلسة") { model.endCardio() }
-      Button("أكمّل", role: .cancel) {}
-    }
   }
 
   private func stage(_ now: Date) -> some View {
@@ -240,7 +236,7 @@ struct CardioScreen: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       VStack(alignment: .trailing, spacing: 0) {
-        Text(phase.level.map { "مستوى \($0.name)" } ?? "باقي للمرحلة").font(.textBold(16)).foregroundStyle(Color.onStage).accessibilityIdentifier("cardio-phase")
+        Text(phase.level.map { "مستوى " + $0.name } ?? "باقي للمرحلة").font(.textBold(16)).foregroundStyle(Color.onStage).accessibilityIdentifier("cardio-phase")
         Text(clock(Int(left.rounded(.up)))).font(.heading(56, heavy: true)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
           .fixedSize(horizontal: false, vertical: true).frame(height: 62).accessibilityIdentifier("cardio-clock")
         Text(next(index)).font(.text(15)).foregroundStyle(Color.inkSecondary)
@@ -283,6 +279,10 @@ struct CardioScreen: View {
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("end-cardio")
+    .confirmationDialog("تنهي الجلسة الحين؟", isPresented: $asksEnd, titleVisibility: .visible) {
+      Button("أنهِ الجلسة") { model.endCardio() }
+      Button("أكمّل", role: .cancel) {}
+    }
   }
 }
 
