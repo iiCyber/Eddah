@@ -8,7 +8,7 @@ public final class Store: Sendable {
   private let loadTypes: [String: LoadType]
   public let calendar: Calendar
 
-  public enum Failure: Error, Equatable { case noOpenSession, sessionIsOpen, notFound, unknownWeekday(String) }
+  public enum Failure: Error, Equatable { case noOpenSession, sessionIsOpen, notFound, planInUse, unknownWeekday(String) }
 
   /// `path` nil is a database in memory, for tests.
   public init(path: String?, loadTypes: [String: LoadType] = [:], calendar: Calendar = .current,
@@ -35,6 +35,8 @@ public final class Store: Sendable {
 
   public enum SettingKey: String, Sendable, CaseIterable {
     case historyID = "history_id", activePlan = "active_plan", cycleStart = "cycle_start", warmup, comeback
+    case comebackDeclined = "comeback_declined", lightWeek = "light_week"
+    case ramadan, ramadanPast = "ramadan_past", ramadanDeclined = "ramadan_declined", afterRamadan = "after_ramadan"
     case cardioLevels = "cardio_levels", cardioRun = "cardio_run", cardioMachine = "cardio_machine", silentCoach = "silent_coach"
   }
 
@@ -103,7 +105,7 @@ public final class Store: Sendable {
     try db.read { try PlanDay.filter(Column("plan_id") == plan).order(Column("weekday")).fetchAll($0) }
   }
   public func items(of day: Int64) throws -> [PlanItem] { try db.read { try Self.items(of: day, $0) } }
-  private static func items(of day: Int64, _ db: Database) throws -> [PlanItem] {
+  static func items(of day: Int64, _ db: Database) throws -> [PlanItem] {
     try PlanItem.filter(Column("plan_day_id") == day).order(Column("position")).fetchAll(db)
   }
 
@@ -118,7 +120,6 @@ public final class Store: Sendable {
       }
     }
   }
-  public func deletePlan(_ id: String) throws { _ = try db.write { try Plan.deleteOne($0, key: id) } }
 
   // MARK: Exercises
 
@@ -153,20 +154,16 @@ public final class Store: Sendable {
   // MARK: Sessions
 
   public func lastResistanceSession() throws -> Date? { try db.read(Self.lastResistanceSession) }
-  private static func lastResistanceSession(_ db: Database) throws -> Date? {
+  static func lastResistanceSession(_ db: Database) throws -> Date? {
     try Date.fetchOne(db, sql: """
       SELECT started_at FROM session s WHERE ended_at IS NOT NULL
       AND EXISTS (SELECT 1 FROM set_log WHERE session_id = s.id AND NOT is_warmup) ORDER BY started_at DESC LIMIT 1
       """)
   }
-  /// What to offer after a break, or nil. Accept it with `set(.comeback, to:)`.
-  public func comebackOffer(today: Date, afterRamadan: Bool = false) throws -> Comeback? {
-    Comeback.needed(lastSession: try lastResistanceSession(), today: today, afterRamadan: afterRamadan, calendar: calendar)
-  }
 
   /// Starts a day of a plan. What it asks for is copied, so a later change of the plan does not matter.
   @discardableResult
-  public func start(day: Int64, lightWeek: Bool = false, at now: Date) throws -> Session {
+  public func start(day: Int64, at now: Date) throws -> Session {
     try db.write { db in
       guard try Self.openSession(db) == nil else { throw Failure.sessionIsOpen }
       guard let day = try PlanDay.fetchOne(db, key: day), day.type != .rest,
@@ -175,6 +172,12 @@ public final class Store: Sendable {
                             planName: plan.name, dayName: day.name, weekday: day.weekday)
       try session.insert(db)
       if try Self.setting(.cycleStart, Date.self, db) == nil { try Self.set(.cycleStart, now, db) }
+      // The first week back starts with the first session, not with the answer.
+      if var comeback = try Self.setting(.comeback, Comeback.self, db), try Self.lastResistanceSession(db).map({ comeback.start > $0 }) ?? false {
+        comeback.start = now
+        try Self.set(.comeback, comeback, db)
+      }
+      let lightWeek = try self.isLightWeek(now, db)
       for item in try Self.items(of: day.id!, db) {
         let today = lightWeek ? .lightWeek : try self.today(item.exerciseId, now, db)
         let mode: SessionMode = switch today { case .normal: .normal; case .lightWeek: .light; case .comeback: .comeback }

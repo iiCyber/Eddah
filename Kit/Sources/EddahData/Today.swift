@@ -76,7 +76,7 @@ public struct WarmupMove: Codable, Hashable, Sendable, Identifiable {
 
 extension Store {
   /// The Sunday of a week, whatever day the phone starts its weeks with.
-  private func sunday(before date: Date) -> Date {
+  func weekStart(of date: Date) -> Date {
     let start = calendar.startOfDay(for: date)
     return calendar.date(byAdding: .day, value: 1 - calendar.component(.weekday, from: start), to: start)!
   }
@@ -84,7 +84,7 @@ extension Store {
   /// The active plan, from Sunday to Saturday.
   public func week(at now: Date) throws -> [WeekDay] {
     guard let plan: String = try setting(.activePlan) else { return [] }
-    let sunday = sunday(before: now), end = calendar.date(byAdding: .day, value: 7, to: sunday)!
+    let sunday = weekStart(of: now), end = calendar.date(byAdding: .day, value: 7, to: sunday)!
     let today = calendar.component(.weekday, from: now)
     return try db.read { db in
       let sessions = try Row.fetchAll(db, sql: """
@@ -105,7 +105,7 @@ extension Store {
   public func cycle(at now: Date) throws -> (week: Int, of: Int)? {
     guard let id: String = try setting(.activePlan), let plan = try db.read({ try Plan.fetchOne($0, key: id) }) else { return nil }
     let start: Date = try setting(.cycleStart) ?? now
-    let days = calendar.dateComponents([.day], from: sunday(before: start), to: sunday(before: now)).day ?? 0
+    let days = calendar.dateComponents([.day], from: weekStart(of: start), to: weekStart(of: now)).day ?? 0
     return (min(plan.weeks, max(0, days / 7) + 1), plan.weeks)
   }
 
@@ -113,7 +113,7 @@ extension Store {
     try db.read { db in
       guard let row = try Session.fetchOne(db, key: session),
             let log = try CardioLog.filter(Column("session_id") == session).order(Column("id").desc).fetchOne(db) else { throw Failure.notFound }
-      let sunday = sunday(before: row.startedAt), end = calendar.date(byAdding: .day, value: 7, to: sunday)!
+      let sunday = weekStart(of: row.startedAt), end = calendar.date(byAdding: .day, value: 7, to: sunday)!
       let seconds = try Int.fetchOne(db, sql: """
         SELECT coalesce(sum(c.seconds), 0) FROM cardio_log c JOIN session s ON s.id = c.session_id WHERE s.started_at >= ? AND s.started_at < ?
         """, arguments: [sunday, end]) ?? 0

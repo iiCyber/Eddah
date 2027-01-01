@@ -17,7 +17,7 @@ import Testing
 
   @Test func plansAreOnlyAddedOnce() throws {
     let store = try makeStore()
-    try store.deletePlan("upper-lower")
+    try store.delete(plan: "upper-lower")
     try store.addPlans(from: contentFile("plans.json"))
     #expect(try store.plans().count == 3)
   }
@@ -148,7 +148,9 @@ import Testing
     try store.setItems(items.reversed(), of: store.day(1))
     #expect(try past() == before)
     // The same exercise in another plan goes on from here.
-    try store.deletePlan("full-body")
+    #expect(throws: Store.Failure.planInUse) { try store.delete(plan: "full-body") }
+    try store.activate(plan: "upper-lower")
+    try store.delete(plan: "full-body")
     #expect(try past() == before && store.history(of: "machine-hack-squat") == history && history[0].sets.count == 4)
   }
 
@@ -169,10 +171,10 @@ import Testing
   @Test func comebackAfterAMonth() throws {
     let store = try makeStore()
     for day in [0, 4, 7, 11] { try store.train(day % 7 == 0 ? 1 : 5, at: after(days: day)) }
-    #expect(try store.comebackOffer(today: after(days: 18)) == nil)
-    let back = after(days: 42), offer = try store.comebackOffer(today: back)
+    #expect(try store.comebackOffer(at: after(days: 18)) == nil)
+    let back = after(days: 42), offer = try store.comebackOffer(at: back)
     #expect(offer?.kind == .long)
-    try store.set(.comeback, to: offer)
+    try store.answer(comeback: offer)
     try store.start(day: store.day(1), at: back)
     let hack = try store.openSession()!.current!, first = try store.suggestion(for: hack, at: back)
     #expect(hack.mode == .comeback && hack.sets == 3 && first.weight == Weight(40) && first.sets == 3)
@@ -180,7 +182,8 @@ import Testing
 
   @Test func lightWeekHasHalfOfTheSets() throws {
     let store = try makeStore()
-    try store.start(day: store.day(1), lightWeek: true, at: sunday)
+    try store.set(.lightWeek, to: sunday)
+    try store.start(day: store.day(1), at: sunday)
     #expect(try store.openSession()?.exercises.map(\.sets) == [2, 2, 2, 2, 2, 2, 1])
   }
 
