@@ -42,4 +42,4 @@ Personal iPhone workout tracker for one user, Nawaf. Arabic only, RTL, offline.
 
 ## Progress
 
-Stages are in section 15 of the spec. Stage 1 is done: Nawaf signed and ran the trial 0.1.0 on his phone. Stage 2 is done: `Kit/`. Next is stage 3. Until 1.0 ships, migration `v1` may still be edited: then write its fixtures again (see `UpgradeTests`). After that, never.
+Stages are in section 15 of the spec. Stage 1 is done: Nawaf signed and ran the trial 0.1.0 on his phone. Stages 2 (`Kit/`) and 3 (start screen, warm-up, sets, rest, summary) are done. Next is stage 4. The other tabs and the cardio card are placeholders. Until 1.0 ships, migration `v1` may still be edited: then write its fixtures again (see `UpgradeTests`). After that, never.
