@@ -3,13 +3,14 @@ import Foundation
 import GRDB
 
 /// A plan while it is edited. Nothing is stored until `save`.
-public struct PlanDraft: Hashable, Sendable {
+public struct PlanDraft: Hashable, Sendable, Identifiable {
   public struct Day: Hashable, Sendable, Identifiable {
     public var day: PlanDay
     public var items: [PlanItem]
     public var id: Int { day.weekday }
   }
   public var plan: Plan
+  public var id: String { plan.id }
   /// Sunday to Saturday.
   public var days: [Day]
 

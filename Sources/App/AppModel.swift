@@ -2,7 +2,6 @@ import EddahCore
 import EddahData
 import Foundation
 import Observation
-import Player3D
 
 /// The time of the app. Only the tests move it.
 enum Now {
@@ -25,6 +24,7 @@ final class AppModel {
   @ObservationIgnored private let coach = Coach.shared
 
   var screen = Screen.home
+  var tab = HomeScreen.Tab.today
   var failure: String?
 
   private(set) var week: [WeekDay] = []
@@ -33,6 +33,20 @@ final class AppModel {
   /// The day on the start screen. nil is today.
   private(set) var chosenDay: Int?
   private(set) var items: [PlanItem] = []
+
+  private(set) var plans: [Plan] = []
+  private(set) var activePlan: String?
+  /// The weeks of the plan are over, and the user has to choose what comes next.
+  private(set) var cycleIsOver = false
+  private(set) var isLightWeek = false
+  private(set) var ramadan: Ramadan?
+  /// The year to propose it for.
+  private(set) var ramadanProposal: Int?
+  /// After a break. It counts as accepted when the user just starts.
+  private(set) var comeback: Comeback?
+  private(set) var lastSession: Date?
+  private(set) var favorites: Set<String> = []
+  private(set) var lastUsed: [String] = []
 
   private(set) var cardioLevels = CardioLevels.suggested
   /// The one of the last time.
@@ -89,6 +103,16 @@ final class AppModel {
     cardioMachine = try store.setting(.cardioMachine) ?? .treadmill
     silentCoach = try store.setting(.silentCoach) ?? false
     isNew = try !store.hasLoggedSets()
+    plans = try store.plans()
+    activePlan = try store.setting(.activePlan)
+    cycleIsOver = try store.cycleIsOver(at: now)
+    isLightWeek = try store.isLightWeek(at: now)
+    ramadan = try store.setting(.ramadan)
+    ramadanProposal = try store.ramadanProposal(at: now)
+    comeback = try store.comebackOffer(at: now)
+    lastSession = try store.lastResistanceSession()
+    favorites = try store.favorites()
+    lastUsed = try store.lastUsed(limit: 12)
     changes += 1
   }
 
@@ -119,7 +143,11 @@ final class AppModel {
   func choose(_ day: WeekDay) { chosenDay = day.isToday ? nil : day.id; change {} }
 
   func begin(_ day: Int64) {
-    if change({ try store.start(day: day, at: Now.date) }) { chosenDay = nil; screen = .session }
+    let started = change {
+      if let comeback { try store.answer(comeback: comeback) }
+      try store.start(day: day, at: Now.date)
+    }
+    if started { chosenDay = nil; screen = .session }
   }
   func resume() {
     keepsForgottenSession = true
@@ -146,6 +174,61 @@ final class AppModel {
 
   func showSummary(of session: Int64) {
     change { screen = .summary(try store.summary(of: session, at: Now.date)) }
+  }
+
+  // MARK: Plans
+
+  func draft(of plan: String) -> PlanDraft? { _ = changes; return try? store.draft(of: plan) }
+  func newDraft(name: String, copying plan: String? = nil) -> PlanDraft? {
+    var draft: PlanDraft?
+    change { draft = try store.newDraft(name: name, copying: plan) }
+    return draft
+  }
+  func save(_ draft: PlanDraft) -> Bool { changePlan { try store.save(draft) } }
+  func activate(plan: String) { changePlan { try store.activate(plan: plan) } }
+  func delete(plan: String) { changePlan { try store.delete(plan: plan) } }
+  /// At the end of a day of a plan.
+  func add(_ exercise: String, to weekday: Int, of plan: String) -> Bool {
+    changePlan {
+      var draft = try store.draft(of: plan)
+      guard let i = draft.days.firstIndex(where: { $0.id == weekday }) else { throw Store.Failure.notFound }
+      draft.days[i].items.append(newItem(exercise))
+      try store.save(draft)
+    }
+  }
+  func newItem(_ exercise: String) -> PlanItem {
+    PlanItem(planDayId: 0, position: 0, exerciseId: exercise, target: content.target(of: exercise), restSeconds: 90)
+  }
+
+  func repeatCycle(lightWeekFirst: Bool) { changePlan { try store.repeatCycle(lightWeekFirst: lightWeekFirst, at: Now.date) } }
+  /// Of the cycle that is over.
+  func cycleReport() -> Report? {
+    _ = changes
+    return try? store.setting(.cycleStart, as: Date.self).map { try store.report(from: store.calendar.startOfDay(for: $0), to: Now.date) }
+  }
+
+  func startRamadan(_ choice: Ramadan.Choice) { changePlan { try store.startRamadan(choice, at: Now.date) } }
+  func endRamadan() { changePlan { try store.endRamadan(at: Now.date) } }
+  func declineRamadan() { change { try store.set(.ramadanDeclined, to: ramadanProposal) } }
+
+  func keepFullWeight() { change { try store.answer(comeback: nil) } }
+
+  /// Every change of a plan is also in the backup.
+  @discardableResult
+  private func changePlan(_ body: () throws -> Void) -> Bool {
+    let worked = change(body)
+    if worked { chosenDay = nil; Task { await saveBackup() } }
+    return worked
+  }
+
+  // MARK: Library
+
+  func toggleFavorite(_ exercise: String) { change { try store.setFavorite(!favorites.contains(exercise), exercise) } }
+
+  func logCardio(_ exercise: String, _ result: CardioResult) -> Bool {
+    let worked = change { try store.logCardio(exercise, name: content.name(exercise), result, at: Now.date) }
+    if worked { Task { await saveBackup() } }
+    return worked
   }
 
   // MARK: Cardio
@@ -265,7 +348,7 @@ final class AppModel {
     return ([original] + (content.substitutes[original] ?? [])).filter { $0 != exercise.exerciseId && !here.contains($0) }
   }
   func replace(_ exercise: SessionExercise, with other: String, always: Bool) {
-    let worked = change { try store.replace(exercise.id!, with: other, name: content.texts[other]?.name, always: always, at: Now.date) }
+    let worked = change { try store.replace(exercise.id!, with: other, name: nil, always: always, at: Now.date) }
     if worked && always { Task { await saveBackup() } }
   }
 
@@ -285,50 +368,5 @@ final class AppModel {
       _ = try await backups.choose(result.get())
       await saveBackup()
     } catch { failure = "ما قدرنا نستخدم هالمجلد. جرّب مجلد ثاني.\n\(error.localizedDescription)" }
-  }
-}
-
-/// The files of `content/`, and the exercises of the 3D project.
-struct Content {
-  struct Text: Decodable {
-    struct Mistake: Decodable { let title, text, fix: String }
-    let name: String
-    let start, move, breath: String?
-    let mistakes: [String: Mistake]?
-  }
-
-  let library: ExerciseLibrary
-  let exercises: [String: Exercise]
-  let texts: [String: Text]
-  let muscles: [String: String]
-  let substitutes: [String: [String]]
-  let loadTypes: [String: LoadType]
-  let warmup: [WarmupMove]
-  private let folder: URL
-
-  init() throws {
-    guard let folder = Bundle.main.resourceURL else { throw CocoaError(.fileNoSuchFile) }
-    self.folder = folder
-    func read<T: Decodable>(_ name: String, _ type: T.Type = T.self) throws -> T {
-      try JSONDecoder().decode(T.self, from: Data(contentsOf: folder.appending(path: name)))
-    }
-    struct Texts: Decodable { let exercises: [String: Text] }
-    struct Core: Decodable { let substitutes: [String: [String]] }
-    library = ExerciseLibrary(folder: folder.appending(path: "Data3D"))
-    exercises = Dictionary(uniqueKeysWithValues: try library.exercises().map { ($0.id, $0) })
-    texts = try read("exercises-ar.json", Texts.self).exercises
-    muscles = try read("muscles-ar.json")
-    substitutes = try read("core-exercises.json", Core.self).substitutes
-    loadTypes = try read("load-types.json")
-    warmup = try WarmupMove.all(from: Data(contentsOf: folder.appending(path: "warmup.json")))
-  }
-
-  func file(_ name: String) throws -> Data { try Data(contentsOf: folder.appending(path: name)) }
-  func picture(_ exercise: String) -> String { folder.appending(path: "Pictures/\(exercise).webp").path }
-  func name(_ exercise: String) -> String { texts[exercise]?.name ?? exercises[exercise]?.name ?? exercise }
-
-  /// docs/SPEC.md section 9: less than 0.35 is not mentioned.
-  func muscles(of exercise: String, main: Bool) -> [String] {
-    (exercises[exercise]?.muscles ?? []).filter { main ? $0.share >= 0.85 : (0.35..<0.85).contains($0.share) }.map { muscles[$0.name] ?? $0.name }
   }
 }

@@ -83,7 +83,7 @@ jobs:
           compression-level: 0
           retention-days: 14
 
-  # Two computers, because these tests wait for real clocks.
+  # Several computers, because these tests wait for real clocks.
   simulator:
     name: simulator-${{ matrix.part }}
     strategy:
@@ -91,7 +91,8 @@ jobs:
       matrix:
         include:
           - { part: sessions, tests: "-only-testing:EddahUITests/SessionTests" }
-          - { part: rest, tests: "-skip-testing:EddahUITests/SessionTests" }
+          - { part: plans, tests: "-only-testing:EddahUITests/PlanTests" }
+          - { part: rest, tests: "-skip-testing:EddahUITests/SessionTests -skip-testing:EddahUITests/PlanTests" }
     runs-on: macos-26
     timeout-minutes: 40
     steps:

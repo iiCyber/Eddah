@@ -22,10 +22,39 @@ import Testing
     #expect(try store.plans().count == 3)
   }
 
-  @Test func everyCoreExerciseHasALoadType() throws {
-    struct Core: Decodable { let core: [String] }
-    let core = try JSONDecoder().decode(Core.self, from: contentFile("core-exercises.json")).core
-    #expect(Set(loadTypes.keys) == Set(core))
+  @Test func everyExerciseHasALoadType() throws {
+    struct Texts: Decodable { struct Text: Decodable { let name: String }; let exercises: [String: Text] }
+    let texts = try JSONDecoder().decode(Texts.self, from: contentFile("exercises-ar.json")).exercises
+    #expect(Set(loadTypes.keys) == Set(texts.keys) && texts.count == 684)
+  }
+}
+
+@Suite struct LibraryTests {
+  @Test func favoritesAndLastUsed() throws {
+    let store = try makeStore()
+    #expect(try store.favorites().isEmpty && store.lastUsed(limit: 5).isEmpty)
+    try store.setFavorite(true, "pull-ups")
+    try store.setFavorite(true, "push-up")
+    try store.setFavorite(false, "push-up")
+    #expect(try store.favorites() == ["pull-ups"])
+    // Liking an exercise does not change how its weight works.
+    #expect(try store.profile(of: "pull-ups").load.type == .bodyweight)
+    try store.start(day: store.day(1), at: sunday)
+    try store.log(LoggedSet(Weight(50), 10), for: store.openSession()!.current!.id!, at: after(minutes: 3))
+    try store.logCardio("assault-bike", name: "أسولت بايك", CardioResult(seconds: 1200, effort: .talk), at: after(minutes: 50))
+    #expect(try store.lastUsed(limit: 5) == ["assault-bike", "machine-hack-squat"])
+    #expect(try store.lastUsed(limit: 1) == ["assault-bike"])
+  }
+
+  @Test func cardioAfterwardsCountsForTheWeek() throws {
+    let store = try makeStore()
+    // Also while a session is open.
+    try store.start(day: store.day(1), at: sunday)
+    let session = try store.logCardio("freestyle-swim", name: "سباحة حرة", CardioResult(seconds: 1800, distanceKm: 1), at: after(minutes: 60))
+    let summary = try store.cardioSummary(of: session.id!)
+    #expect(summary.secondsThisWeek == 1800 && summary.log.exerciseId == "freestyle-swim" && summary.session.planId == nil)
+    #expect(session.startedAt == after(minutes: 30))
+    #expect(try store.openSession()?.session.kind == .resistance)
   }
 }
 

@@ -11,6 +11,8 @@ COMMIT = "81c9cb34836166ff67e7ca2572e487a788b3975a"  # v2.4.6, see docs/SPEC.md 
 EXERCISES = 684
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "Data3D"
+TOOLS = {"bodyweight", "dumbbell", "barbell", "cable", "machine", "smith", "kettlebell", "band", "suspension", "cardio", "other"}
+PLACES = {"home", "gym", "out"}
 
 
 def clip(file):
@@ -106,9 +108,13 @@ def check():
     muscles = {m["name"] for e in catalog for m in e["muscles"]}
     problems += [f"no Arabic name: {m}" for m in sorted(muscles - set(content("muscles-ar.json")))]
 
-    names, loads = content("exercises-ar.json")["exercises"], content("load-types.json")
-    problems += [f"no Arabic name: {i}" for i in sorted(used - set(names))]
-    problems += [f"no load type: {i}" for i in sorted(used - set(loads))]
+    texts, loads, mistakes = content("exercises-ar.json")["exercises"], content("load-types.json"), content("mistakes-ar.json")["mistakes"]
+    problems += [f"Arabic text: {i}" for i in sorted(ids ^ set(texts))]
+    problems += [f"load type: {i}" for i in sorted(ids ^ set(loads))]
+    problems += [f"mistake: {i}" for i in sorted({m["label"] for e in catalog for m in e["mistakes"]} ^ set(mistakes))]
+    problems += [f"{i}: not complete" for i, t in texts.items() if not t.get("name") or t.get("tool") not in TOOLS or t.get("place") not in PLACES]
+    names = [t["name"] for t in texts.values()]
+    problems += [f"two exercises with one name: {n}" for n in sorted({n for n in names if names.count(n) > 1})]
     pictures = {p.name for p in (ROOT / "Pictures").iterdir()}
     problems += [f"Pictures/: {n}" for n in sorted(pictures ^ {i + ".webp" for i in ids})]
 

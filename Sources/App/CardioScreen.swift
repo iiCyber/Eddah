@@ -317,19 +317,7 @@ struct CardioResultScreen: View {
           StepperCard(id: "peak", name: run.machine == .treadmill ? "أعلى ارتفاع" : "أعلى مقاومة", caption: run.machine == .treadmill ? "أعلى ارتفاع" : "أعلى مقاومة",
                       value: peak.map { number($0) } ?? "–", canType: true,
                       up: { peak = min(99, (peak ?? 0) + 1) }, down: peak.map { old in { peak = old > 0 ? max(0, old - 1) : nil } }) { peak = min(99, max(0, $0)) }
-          Text("تقدر تتكلم وأنت تمشي؟").font(.textBold(17)).padding(.top, 4)
-          HStack(spacing: 8) {
-            ForEach([CardioLog.Effort.talk, .broken, .none], id: \.self) { item in
-              Button { effort = effort == item ? nil : item } label: {
-                Text(item.name).font(.textBold(15)).multilineTextAlignment(.center).foregroundStyle(effort == item ? .white : Color.deepGreen)
-                  .padding(.horizontal, 4).frame(maxWidth: .infinity, minHeight: 60)
-                  .background(effort == item ? Color.action : .soft, in: RoundedRectangle(cornerRadius: 18)).contentShape(Rectangle())
-              }
-              .buttonStyle(.plain)
-              .accessibilityAddTraits(effort == item ? .isSelected : [])
-              .accessibilityIdentifier("effort-\(item.rawValue)")
-            }
-          }
+          EffortPicker(effort: $effort)
           HStack(spacing: 10) {
             if !run.isOver(at: Now.date) { link("ارجع للجلسة", "continue-cardio") { model.toggleCardio(); model.screen = .cardio } }
             link("احذف الجلسة", "delete-cardio") { asksDelete = true }

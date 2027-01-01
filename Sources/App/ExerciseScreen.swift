@@ -7,19 +7,28 @@ struct ExerciseScreen: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppModel.self) private var model
   let exercise: String
+  /// Shows how to add it to a plan.
+  var fromLibrary = false
+  @State private var adds = false
   @State private var failure: String?
   @State private var ready = false
   @State private var playing = true
   @State private var slow = false
   @State private var wrong = false
+  /// Of the mistakes of this exercise.
+  @State private var shownMistake = 0
+
+  init(exercise: String, fromLibrary: Bool = false) {
+    self.exercise = exercise
+    self.fromLibrary = fromLibrary
+  }
 
   private var data: Exercise? { model.content.exercises[exercise] }
   private var text: Content.Text? { model.content.texts[exercise] }
   private var name: String { model.content.name(exercise) }
-  /// The first mistake that is explained in Arabic.
-  private var explained: (mistake: Exercise.Mistake, text: Content.Text.Mistake)? {
-    data?.mistakes.lazy.compactMap { mistake in text?.mistakes?[mistake.id].map { (mistake, $0) } }.first
-  }
+  private var mistakes: [Exercise.Mistake] { data?.mistakes ?? [] }
+  private var mistake: Exercise.Mistake? { mistakes.indices.contains(shownMistake) ? mistakes[shownMistake] : nil }
+  private var isCardio: Bool { model.content.isCardio(exercise) }
 
   var body: some View {
     GeometryReader { screen in
@@ -32,11 +41,12 @@ struct ExerciseScreen: View {
           .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36))
         ScrollView {
           VStack(alignment: .leading, spacing: 18) {
-            if explained != nil { formPicker }
-            if wrong { mistake } else { correct }
-            Text(text?.start == nil ? "شرح التمرين ما انكتب للحين" : "الشرح غير مراجع للحين")
-              .font(.text(14))
-              .foregroundStyle(Color.inkSecondary)
+            if !mistakes.isEmpty { formPicker }
+            if wrong { explanation } else { correct }
+            if fromLibrary {
+              MainButton(isCardio ? "سجّل كارديو" : "أضفه لجدول", look: .soft, icon: "plus") { adds = true }.accessibilityIdentifier("add")
+            }
+            review
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.horizontal, 20)
@@ -50,6 +60,7 @@ struct ExerciseScreen: View {
     .background(Color.page.ignoresSafeArea())
     .foregroundStyle(Color.ink)
     .onAppear { if reduceMotion { playing = false } }
+    .sheet(isPresented: $adds) { if isCardio { LogCardioSheet(exercise: exercise) } else { AddToPlanSheet(exercise: exercise) } }
   }
 
   private var stage: some View {
@@ -62,8 +73,13 @@ struct ExerciseScreen: View {
           .minimumScaleFactor(0.6)
           .accessibilityAddTraits(.isHeader)
         Spacer(minLength: 8)
+        let isFavorite = model.favorites.contains(exercise)
+        IconButton(isFavorite ? "heart.fill" : "heart", "مفضلة") { model.toggleFavorite(exercise) }
+          .foregroundStyle(Color.deepGreen)
+          .accessibilityAddTraits(isFavorite ? .isSelected : [])
+          .accessibilityIdentifier("favorite")
       }
-      .padding(.leading, 10).padding(.trailing, 20)
+      .padding(.horizontal, 10)
 
       player.frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -109,7 +125,7 @@ struct ExerciseScreen: View {
       .accessibilityIdentifier("failure")
     } else if let data {
       ExercisePlayer(data, library: model.content.library, playing: playing, speed: slow ? 0.5 : 1,
-                     mistake: wrong ? explained?.mistake : nil, theme: wrong ? .blush : .mint, accent: .muscle,
+                     mistake: wrong ? mistake : nil, theme: wrong ? .blush : .mint, accent: .muscle,
                      onReady: { ready = true }, onError: { failure = String(describing: $0) })
         .opacity(ready ? 1 : 0)
         .overlay { if !ready { ProgressView() } }
@@ -121,7 +137,7 @@ struct ExerciseScreen: View {
             .allowsHitTesting(false)
         }
         .accessibilityElement()
-        .accessibilityLabel(wrong ? "مجسم يوضح الغلط: \(explained?.text.title ?? "")" : "مجسم يؤدي التمرين بالشكل الصحيح")
+        .accessibilityLabel(wrong ? "مجسم يوضح الغلط: \(mistake.map { model.content.mistake($0).title } ?? "")" : "مجسم يؤدي التمرين بالشكل الصحيح")
         .accessibilityValue(ready ? "" : "يحمّل")
         .accessibilityIdentifier("player")
     }
@@ -178,14 +194,45 @@ struct ExerciseScreen: View {
     }
   }
 
-  @ViewBuilder private var mistake: some View {
-    if let text = explained?.text {
+  @ViewBuilder private var explanation: some View {
+    if mistakes.count > 1 {
+      HStack(spacing: 8) {
+        ForEach(mistakes.indices, id: \.self) { i in
+          Button { shownMistake = i } label: {
+            Text("\(i + 1)").font(.heading(20)).frame(width: 48, height: 44)
+              .foregroundStyle(i == shownMistake ? .white : Color.wrongInk)
+              .background(i == shownMistake ? Color.wrongInk : .wrongStage, in: RoundedRectangle(cornerRadius: 14))
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel(model.content.mistake(mistakes[i]).title)
+          .accessibilityAddTraits(i == shownMistake ? .isSelected : [])
+          .accessibilityIdentifier("mistake-\(i + 1)")
+        }
+      }
+    }
+    if let mistake {
+      let text = model.content.mistake(mistake)
       VStack(alignment: .leading, spacing: 8) {
-        Text(text.title).font(.heading(26)).accessibilityAddTraits(.isHeader)
+        Text(text.title).font(.heading(26)).accessibilityAddTraits(.isHeader).accessibilityIdentifier("mistake-title")
         Text(text.text).font(.text(17))
         (Text("صححها: ").font(.textBold(17)).foregroundStyle(Color.deepGreen) + Text(text.fix).font(.text(17)))
       }
       .fixedSize(horizontal: false, vertical: true)
     }
+  }
+
+  /// docs/SPEC.md section 9: compared with sources, not approved by a trainer.
+  @ViewBuilder private var review: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      if let review = model.content.reviews[exercise] {
+        Label("مراجع على مصادر", systemImage: "checkmark.seal").font(.textBold(14)).foregroundStyle(Color.deepGreen)
+        ForEach(review.sources, id: \.self) { Text($0.name).font(.text(13)).environment(\.layoutDirection, .leftToRight) }
+      } else {
+        Text("غير مراجع").font(.textBold(14))
+        if text?.start == nil { Text("شرح الخطوات موجود لتمارين الجداول وبدائلها بس.").font(.text(14)) }
+      }
+    }
+    .foregroundStyle(Color.inkSecondary)
+    .accessibilityIdentifier("review")
   }
 }

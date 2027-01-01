@@ -45,3 +45,22 @@ extension XCUIApplication {
     return element
   }
 }
+
+extension XCTestCase {
+  /// One set, and the end.
+  func trainOnce(_ app: XCUIApplication) {
+    app.wait("start").tap()
+    app.wait("skip-all").tap()
+    app.wait("feel-right").tap()
+    allowNotifications()
+    app.wait("rest-clock")
+    app.buttons["list"].tap()
+    app.wait("end-session")
+    app.swipeUp()
+    app.buttons["end-session"].tap()
+    sleep(1)
+    app.buttons.matching(NSPredicate(format: "label == %@", "أنهِ الجلسة")).allElementsBoundByIndex.last!.tap()
+    app.wait("summary-title")
+    app.buttons["done"].tap()
+  }
+}

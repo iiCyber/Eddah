@@ -56,6 +56,8 @@ extension PlanItem { var target: String { ltr(min == max ? "\(sets) × \(min)" :
 
 extension PlanDay {
   static let weekdays = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"]
+  static let fullWeekdays = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+  var fullName: String { Self.fullWeekdays[weekday - 1] }
   var shortName: String { Self.weekdays[weekday - 1] }
   var title: String {
     switch type {

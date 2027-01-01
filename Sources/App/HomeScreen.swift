@@ -2,7 +2,7 @@ import EddahData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The tabs of the design. Three of them are still to be built.
+/// The tabs of the design.
 struct HomeScreen: View {
   enum Tab: String, CaseIterable {
     case today = "اليوم", plans = "الجداول", library = "المكتبة", progress = "تطوري"
@@ -15,13 +15,17 @@ struct HomeScreen: View {
       }
     }
   }
-  @State private var tab = Tab.today
+  @Environment(AppModel.self) private var model
 
   var body: some View {
     Group {
-      if tab == .today { TodayScreen() } else {
+      switch model.tab {
+      case .today: TodayScreen()
+      case .plans: PlansScreen()
+      case .library: LibraryScreen()
+      case .progress:
         VStack(spacing: 8) {
-          Text(tab.rawValue).font(.heading(32, heavy: true))
+          Text("تطوري").font(.heading(32, heavy: true))
           Text("هالقسم ما انبنى للحين.").font(.text(17)).foregroundStyle(Color.inkSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -30,17 +34,18 @@ struct HomeScreen: View {
     .safeAreaInset(edge: .bottom, spacing: 0) {
       HStack(spacing: 4) {
         ForEach(Tab.allCases, id: \.self) { item in
-          Button { tab = item } label: {
+          Button { model.tab = item } label: {
             VStack(spacing: 3) {
               Image(systemName: item.icon).font(.system(size: 20, weight: .medium)).frame(height: 24)
-              Text(item.rawValue).font(tab == item ? .textBold(13) : .textMedium(13)).lineLimit(1)
+              Text(item.rawValue).font(model.tab == item ? .textBold(13) : .textMedium(13)).lineLimit(1)
             }
             .frame(maxWidth: .infinity, minHeight: 52)
-            .foregroundStyle(tab == item ? Color.action : .inkSecondary)
+            .foregroundStyle(model.tab == item ? Color.action : .inkSecondary)
             .contentShape(Rectangle())
           }
           .buttonStyle(.plain)
-          .accessibilityAddTraits(tab == item ? .isSelected : [])
+          .accessibilityAddTraits(model.tab == item ? .isSelected : [])
+          .accessibilityIdentifier("tab-\(item.icon)")
         }
       }
       .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -56,12 +61,15 @@ struct TodayScreen: View {
   @State private var shown: PlanItem?
   @State private var showsAbout = false
   @State private var picksFolder = false
+  @State private var showsCycle = false
+  @State private var endsRamadan = false
 
   var body: some View {
     ScrollView {
       VStack(spacing: 0) {
         stage
         if let backup = model.backup, backup.needsAttention { warning(backup).padding(.horizontal, 20).padding(.top, 18) }
+        if model.open == nil { cards }
         WeekStrip().padding(.horizontal, 20).padding(.top, 18)
         list.padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
       }
@@ -71,6 +79,7 @@ struct TodayScreen: View {
     .safeAreaInset(edge: .top, spacing: 0) { Color.stage.frame(height: 0).background(Color.stage.ignoresSafeArea()) }
     .sheet(isPresented: $showsAbout) { AboutScreen().arabic() }
     .fullScreenCover(item: $shown) { ExerciseScreen(exercise: $0.exerciseId).arabic() }
+    .sheet(isPresented: $showsCycle) { CycleSheet() }
     .fileImporter(isPresented: $picksFolder, allowedContentTypes: [.folder]) { result in Task { await model.chooseBackupFolder(result) } }
     .alert("عندك جلسة ما انتهت", isPresented: Binding { model.forgotten != nil } set: { if !$0 { model.keepsForgottenSession = true } }) {
       if model.forgotten?.cardio != nil {
@@ -89,6 +98,7 @@ struct TodayScreen: View {
   // MARK: Top
 
   private var isOpen: Bool { model.open != nil }
+  private var isPaused: Bool { model.ramadan?.choice == .pause }
   private var title: String { model.open?.session.dayName ?? model.day?.plan.title ?? "" }
   private var subtitle: String {
     if let run = model.open?.cardio { return run.isOver(at: Now.date) ? "خلص البرنامج، باقي تسجّل النتيجة" : run.isPaused ? "موقّف مؤقتًا" : "شغال الحين" }
@@ -96,6 +106,7 @@ struct TodayScreen: View {
       let left = open.exercises.filter { !$0.skipped && open.working($0).count < $0.sets }.count
       return left == 0 ? "خلصت كل التمارين" : "باقي \(exercises(left))"
     }
+    if isPaused { return "التمارين موقّفة لرمضان" }
     guard let day = model.day else { return "" }
     switch day.plan.type {
     case .rest: return "ما عليك شي"
@@ -116,7 +127,7 @@ struct TodayScreen: View {
         Text("عدّة").font(.heading(26, heavy: true)).foregroundStyle(Color.deepGreen)
         Spacer()
         if let cycle = model.cycle {
-          Text("الأسبوع \(cycle.week) من \(cycle.of)").font(.textMedium(14)).foregroundStyle(Color.onStage)
+          Text(model.isLightWeek ? "أسبوع خفيف" : "الأسبوع \(cycle.week) من \(cycle.of)").font(.textMedium(14)).foregroundStyle(Color.onStage)
         }
         IconButton("gearshape", "الإعدادات") { showsAbout = true }.padding(.trailing, -10).accessibilityIdentifier("settings")
       }
@@ -138,6 +149,8 @@ struct TodayScreen: View {
   @ViewBuilder private var action: some View {
     if isOpen {
       MainButton(model.open?.cardio == nil ? "كمّل التمرين" : "كمّل الكارديو", icon: "play.fill") { model.resume() }.shadow(color: .deepGreen.opacity(0.22), radius: 9, y: 8).accessibilityIdentifier("start")
+    } else if isPaused {
+      EmptyView()
     } else if let day = model.day, day.plan.type == .resistance {
       if day.isDone {
         HStack(spacing: 10) {
@@ -162,6 +175,71 @@ struct TodayScreen: View {
           .accessibilityIdentifier("start")
       }
     }
+  }
+
+  // MARK: What needs an answer
+
+  private var hasCards: Bool { model.ramadan != nil || model.ramadanProposal != nil || model.comeback != nil || model.cycleIsOver }
+
+  private var cards: some View {
+    VStack(spacing: 12) {
+      if let mode = model.ramadan {
+        card("moon.fill", "وضع رمضان شغال", mode.choice == .pause ? "ما ينحسب عليك غياب، وترجع بالتدريج بعد ما توقفه." : "جدولك الحين جدول البيت، وبعده ترجع لجدولك بالتدريج.", "ramadan-on") {
+          MainButton("خلص رمضان", look: .soft, height: 48) { endsRamadan = true }.accessibilityIdentifier("end-ramadan")
+        }
+      } else if model.ramadanProposal != nil {
+        card("moon.fill", "رمضان قريب", "تبي تتمرن في البيت بوزن الجسم، أو توقف لين العيد؟ شغّله لما يبدأ الشهر.", "ramadan-offer") {
+          HStack(spacing: 10) {
+            MainButton("جدول البيت", look: .soft, height: 48) { model.startRamadan(.home) }.accessibilityIdentifier("ramadan-home")
+            MainButton("توقف كامل", look: .soft, height: 48) { model.startRamadan(.pause) }.accessibilityIdentifier("ramadan-pause")
+          }
+          quiet("كمّل على جدولي", "ramadan-no") { model.declineRamadan() }
+        }
+      }
+      if let comeback = model.comeback {
+        card("arrow.uturn.backward", comebackTitle, comeback.kind == .short
+             ? "أول جلسة لكل تمرين أخف 10%، وبعدها ترجع لأوزانك."
+             : "الأسبوع الأول أخف 20% ومجموعة أقل، والثاني أخف 10%، وبعدها ترجع لأوزانك.", "comeback") {
+          quiet("أبدأ بوزني الكامل", "full-weight") { model.keepFullWeight() }
+        }
+      }
+      if model.cycleIsOver {
+        card("flag.checkered", "خلصت الدورة", "شوف وش تغيّر من أولها، واختر وش بعدها.", "cycle-over") {
+          MainButton("شوف الملخص", look: .soft, height: 48) { showsCycle = true }.accessibilityIdentifier("open-cycle")
+        }
+      }
+    }
+    .padding(.horizontal, 20)
+    .padding(.top, hasCards ? 18 : 0)
+    .confirmationDialog("توقف وضع رمضان؟ ترجع لجدولك بأوزان أخف أول أسبوعين.", isPresented: $endsRamadan, titleVisibility: .visible) {
+      Button("أوقفه") { model.endRamadan() }
+      Button("إلغاء", role: .cancel) {}
+    }
+  }
+
+  private var comebackTitle: String {
+    guard let last = model.lastSession else { return "نرجع بالتدريج" }
+    let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: last), to: Calendar.current.startOfDay(for: Now.date)).day ?? 0
+    return "آخر تمرين قبل \(count(days, "يوم", "يومين", "أيام", "يوم"))"
+  }
+
+  private func card(_ icon: String, _ title: String, _ text: String, _ id: String, @ViewBuilder _ buttons: () -> some View) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Label(title, systemImage: icon).font(.heading(20)).foregroundStyle(Color.deepGreen)
+      Text(text).font(.text(16)).fixedSize(horizontal: false, vertical: true)
+      buttons()
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(16)
+    .card()
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier(id)
+  }
+  private func quiet(_ title: String, _ id: String, _ action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Text(title).font(.textBold(16)).foregroundStyle(Color.deepGreen).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+    }
+    .buttonStyle(.plain).accessibilityIdentifier(id)
   }
 
   // MARK: Backup

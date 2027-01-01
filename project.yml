@@ -31,6 +31,10 @@ targets:
         buildPhase: resources
       - path: content/exercises-ar.json
         buildPhase: resources
+      - path: content/mistakes-ar.json
+        buildPhase: resources
+      - path: content/reviews.json
+        buildPhase: resources
       - path: content/plans.json
         buildPhase: resources
       - path: content/core-exercises.json

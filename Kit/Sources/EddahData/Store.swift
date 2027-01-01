@@ -391,6 +391,34 @@ public final class Store: Sendable {
     }
   }
 
+  /// Cardio that was done without the app, on any machine or outside.
+  @discardableResult
+  public func logCardio(_ exercise: String, name: String, _ result: CardioResult, at end: Date) throws -> Session {
+    try db.write { db in
+      var session = Session(kind: .cardio, startedAt: end.addingTimeInterval(-Double(result.seconds)), dayName: name)
+      session.endedAt = end
+      try session.insert(db)
+      var log = CardioLog(sessionId: session.id!, exerciseId: exercise, program: CardioProgram.free.rawValue, seconds: result.seconds,
+                          distanceKm: result.distanceKm, peak: result.peak, effort: result.effort, loggedAt: end)
+      try log.insert(db)
+      return session
+    }
+  }
+
+  public func setFavorite(_ favorite: Bool, _ exercise: String) throws {
+    try db.write { db in var row = try self.profile(exercise, db); row.favorite = favorite; try row.save(db) }
+  }
+  public func favorites() throws -> Set<String> {
+    try db.read { try String.fetchSet($0, sql: "SELECT exercise_id FROM exercise_profile WHERE favorite") }
+  }
+  /// The last exercises that were done, newest first.
+  public func lastUsed(limit: Int) throws -> [String] {
+    try db.read { try String.fetchAll($0, sql: """
+      SELECT exercise_id FROM (SELECT exercise_id, logged_at FROM set_log UNION ALL SELECT exercise_id, logged_at FROM cardio_log)
+      GROUP BY exercise_id ORDER BY max(logged_at) DESC LIMIT ?
+      """, arguments: [limit]) }
+  }
+
   @discardableResult
   public func log(_ body: BodyLog) throws -> BodyLog {
     try db.write { db in var row = body; try row.insert(db); return row }
