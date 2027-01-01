@@ -77,6 +77,7 @@ struct WarmupScreen: View {
       .padding(.bottom, 16)
     }
     .frame(maxHeight: 420)
+    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36))
     .onStage()
   }
 
@@ -100,7 +101,7 @@ struct WarmupScreen: View {
   @ViewBuilder private func current(_ move: WarmupMove) -> some View {
     HStack(spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
-        Text(move.name).font(.heading(32, heavy: true)).lineLimit(2).minimumScaleFactor(0.7).accessibilityIdentifier("move")
+        Text(move.name).font(.heading(32, heavy: true)).tightLines().lineLimit(2).minimumScaleFactor(0.7).accessibilityIdentifier("move")
         Text(move.cue).font(.text(17)).foregroundStyle(Color.inkSecondary)
       }
       .frame(maxWidth: .infinity, alignment: .leading)

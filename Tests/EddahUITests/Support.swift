@@ -30,7 +30,11 @@ extension XCTestCase {
 
 extension XCUIApplication {
   func text(_ id: String) -> String { staticTexts[id].firstMatch.label }
-  func number(_ id: String) -> String { buttons[id].value as? String ?? "-" }
+  /// Without the invisible marks that keep the order of numbers in Arabic.
+  func number(_ id: String) -> String {
+    let value = descendants(matching: .any)[id].firstMatch.value as? String ?? "-"
+    return value.filter { !("\u{2066}"..."\u{2069}").contains($0) }
+  }
   @discardableResult
   func wait(_ id: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
     let element = descendants(matching: .any)[id].firstMatch

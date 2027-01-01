@@ -227,7 +227,7 @@ struct WeekStrip: View {
           .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(model.open != nil)
+        .allowsHitTesting(model.open == nil)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(day.plan.shortName)، \(day.plan.title)\(day.isDone ? "، تم" : "")\(day.isToday ? "، اليوم" : "")")
         .accessibilityAddTraits(isShown ? [.isButton, .isSelected] : .isButton)

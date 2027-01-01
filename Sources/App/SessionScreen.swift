@@ -57,7 +57,7 @@ struct SessionScreen: View {
       .padding(.horizontal, 12)
       HStack(alignment: .bottom, spacing: 8) {
         VStack(alignment: .leading, spacing: 2) {
-          Text(model.name(exercise)).font(.heading(30, heavy: true)).lineLimit(3).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+          Text(model.name(exercise)).font(.heading(30, heavy: true)).tightLines().lineLimit(3).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("exercise")
           if let note = model.profile(of: exercise.exerciseId)?.note { Text(note).font(.textMedium(15)).foregroundStyle(Color.onStage).lineLimit(3) }
           Button { panel = .movement(exercise.exerciseId) } label: {
@@ -140,11 +140,13 @@ struct SetStrip: View {
           .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(set == nil)
+        // `disabled` would fade it.
+        .allowsHitTesting(set != nil)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("المجموعة \(i + 1)")
         .accessibilityValue(set.map { [$0.load?.text, $0.amountUnit.text($0.amount)].compactMap { $0 }.joined(separator: "، ") } ?? (now ? "الحين" : "باقي"))
         .accessibilityHint(set == nil ? "" : "اضغط للتعديل")
+        .accessibilityAddTraits(set == nil ? [] : .isButton)
         .accessibilityIdentifier("set-\(i + 1)")
       }
     }

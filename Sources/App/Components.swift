@@ -61,6 +61,8 @@ extension View {
           .ignoresSafeArea(edges: .top)
       }
   }
+  /// Baloo leaves a lot of space between lines.
+  func tightLines() -> some View { environment(\._lineHeightMultiple, 0.72) }
   func card() -> some View { background(.white, in: RoundedRectangle(cornerRadius: 24)) }
 }
 
@@ -111,7 +113,9 @@ struct StepperCard: View {
       button("+", "زد \(name)", up).accessibilityIdentifier(id + "-up")
       Button { text = ""; typing = true } label: {
         VStack(spacing: 2) {
-          Text(value).font(.heading(56, heavy: true)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5).frame(height: 62)
+          Text(value).font(.heading(56, heavy: true)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+            // The font has tall lines, and the number would shrink to fit.
+            .fixedSize(horizontal: false, vertical: true).frame(height: 62)
           Text(caption).font(.text(15)).foregroundStyle(Color.inkSecondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

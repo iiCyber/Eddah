@@ -44,7 +44,7 @@ final class SessionTests: XCTestCase {
     app.buttons["warmup-set"].tap()
     XCTAssertFalse(app.buttons["warmup-set"].waitForExistence(timeout: 2))
     // The warm-up is not a set.
-    XCTAssertEqual(app.buttons["set-1"].value as? String, "الحين")
+    XCTAssertEqual(app.number("set-1"), "الحين")
     for _ in 0..<7 { app.buttons["weight-up"].tap() }
     app.buttons["amount-up"].tap()
     XCTAssertTrue(app.number("amount").hasPrefix("11 "), app.number("amount"))
@@ -62,7 +62,7 @@ final class SessionTests: XCTestCase {
     app.buttons["start"].tap()
     app.wait("rest-clock")
     XCTAssertEqual(app.text("exercise"), "ديدليفت روماني بالدمبل")
-    XCTAssertEqual(app.buttons["set-1"].value as? String, "20 كجم، 11 عدّة")
+    XCTAssertEqual(app.number("set-1"), "20 كجم، 11 عدّة")
     app.buttons["end-rest"].tap()
     XCTAssertTrue(app.wait("weight").exists)
     XCTAssertTrue(app.number("weight").hasPrefix("22.5 "), app.number("weight"))
@@ -73,7 +73,7 @@ final class SessionTests: XCTestCase {
     app.wait("end-rest").tap()
     XCTAssertTrue(app.wait("weight").exists)
     XCTAssertTrue(app.number("weight").hasPrefix("20 "), app.number("weight"))
-    app.buttons["set-2"].tap()
+    app.wait("set-2").tap()
     app.wait("delete-set")
     sleep(1)
     save("08-edit-set")
@@ -81,7 +81,7 @@ final class SessionTests: XCTestCase {
     XCTAssertTrue(app.wait("weight").exists)
     sleep(1)
     XCTAssertTrue(app.number("weight").hasPrefix("22.5 "), app.number("weight"))
-    XCTAssertEqual(app.buttons["set-2"].value as? String, "الحين")
+    XCTAssertEqual(app.number("set-2"), "الحين")
 
     // A note stays with the exercise.
     app.buttons["options"].tap()
@@ -173,6 +173,6 @@ final class SessionTests: XCTestCase {
     app.wait("summary-title")
     sleep(1)
     save("24-summary")
-    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "45.4 كجم (100 باوند)")).firstMatch.exists, app.debugDescription)
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "45.4 كجم", "100 باوند")).firstMatch.exists, app.debugDescription)
   }
 }
