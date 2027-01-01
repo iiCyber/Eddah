@@ -32,6 +32,9 @@ Personal iPhone workout tracker for one user, Nawaf. Arabic only, RTL, offline.
 - `content/warmup.json`, `content/muscles-ar.json`
 - `design/screens-1.png`, `design/screens-2.png`: approved look. `design/source/`: HTML of each screen, with exact sizes and colours
 - `assets/AppIcon-1024.png`
+- `project.yml`: XcodeGen project. `Sources/App`, `Sources/Player3D` (vendored player, its README lists our changes), `Tests`
+- `Data3D/`: male 3D data. Never edit by hand, use `tools/import-data`
+- `.github/workflows/build.yml`: all checks. `[release]` in the commit message publishes the IPA, bump `VERSION` and `project.yml` first
 
 ## First task
 

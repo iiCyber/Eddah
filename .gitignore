@@ -1,0 +1,8 @@
+.DS_Store
+*.xcodeproj
+Generated/
+DerivedData/
+Payload/
+*.ipa
+shots/
+__pycache__/

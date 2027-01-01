@@ -1,0 +1,104 @@
+name: Eddah
+options:
+  createIntermediateGroups: true
+  developmentLanguage: ar
+  deploymentTarget:
+    iOS: "18.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_IDENTITY: ""
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGNING_ALLOWED: NO
+    ENABLE_DEBUG_DYLIB: NO
+
+targets:
+  Eddah:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/App
+      - path: content/muscles-ar.json
+        buildPhase: resources
+      - path: Data3D
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: Player3D
+    settings:
+      base:
+        # Never change this: docs/SPEC.md section 13.
+        PRODUCT_BUNDLE_IDENTIFIER: com.iicyber.eddah
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: عدّة
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: ar
+        CFBundleLocalizations: [ar]
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: Stage
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Light
+        UIAppFonts:
+          - BalooBhaijaan2-Bold.ttf
+          - BalooBhaijaan2-ExtraBold.ttf
+          - IBMPlexSansArabic-Regular.ttf
+          - IBMPlexSansArabic-Medium.ttf
+          - IBMPlexSansArabic-SemiBold.ttf
+
+  # Static, so the app has no nested code to sign.
+  Player3D:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: Sources/Player3D
+        excludes: ["*.md"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.iicyber.eddah.player3d
+
+  Player3DTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/Player3DTests]
+    dependencies:
+      - target: Player3D
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.iicyber.eddah.player3dtests
+        GENERATE_INFOPLIST_FILE: YES
+
+  EddahUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/EddahUITests]
+    dependencies:
+      - target: Eddah
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.iicyber.eddah.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Eddah:
+    build:
+      targets: { Eddah: all }
+    test:
+      config: Release
+      targets: [EddahUITests]
+  Player3D:
+    build:
+      targets: { Player3D: all }
+    test:
+      config: Release
+      targets: [Player3DTests]

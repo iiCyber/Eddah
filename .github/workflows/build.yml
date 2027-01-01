@@ -1,0 +1,108 @@
+# Checks the data, tests the player, builds and checks the unsigned IPA, and runs the app in the simulator.
+# A commit with [release] in its message also publishes the IPA, after everything else has passed.
+name: Build
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERSION: "0.1.0"
+  UNSIGNED: CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM=
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/import-data --check
+
+  player:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v xcodegen || brew install xcodegen
+      - run: xcodegen generate
+      - name: Play every exercise and every mistake
+        run: |
+          set -o pipefail
+          ID=$(tools/simulator)
+          xcodebuild test -project Eddah.xcodeproj -scheme Player3D -destination "id=$ID" \
+            -derivedDataPath DerivedData ENABLE_TESTABILITY=YES $UNSIGNED 2>&1 | tee test.log | grep -E "error|✔|✘|◇|TEST|warning: .*Sources" || { tail -80 test.log; exit 1; }
+
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v xcodegen || brew install xcodegen
+      - run: xcodegen generate
+      - name: Build for iPhone
+        run: |
+          xcodebuild -version
+          xcodebuild build -project Eddah.xcodeproj -scheme Eddah -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath DerivedData -quiet \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" $UNSIGNED
+      - name: Package and check
+        run: |
+          mkdir Payload
+          cp -R DerivedData/Build/Products/Release-iphoneos/Eddah.app Payload/
+          zip -qrX9 "Eddah-$VERSION.ipa" Payload
+          tools/check-ipa "Eddah-$VERSION.ipa" "$VERSION" "${{ github.run_number }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: "*.ipa"
+          compression-level: 0
+          retention-days: 14
+
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v xcodegen || brew install xcodegen
+      - run: xcodegen generate
+      - name: Run the app and look at it
+        run: |
+          set -o pipefail
+          mkdir -p shots
+          ID=$(tools/simulator)
+          TEST_RUNNER_SHOTS="$PWD/shots" xcodebuild test -project Eddah.xcodeproj -scheme Eddah -destination "id=$ID" \
+            -derivedDataPath DerivedData $UNSIGNED 2>&1 | tee test.log | grep -E "error|Test Case|TEST" || { tail -80 test.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
+          retention-days: 14
+
+  release:
+    if: contains(github.event.head_commit.message, '[release]')
+    needs: [data, player, ipa, simulator]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "v$VERSION" "Eddah-$VERSION.ipa" ./*.png --target "$GITHUB_SHA" --prerelease \
+            --title "عدّة $VERSION: تجربة الـ3D والتوقيع" \
+            --notes "نسخة تجريبية غير موقّعة، فيها شاشة 3D وحدة. الغرض منها التأكد من التوقيع وسلاسة المجسم على الجوال."

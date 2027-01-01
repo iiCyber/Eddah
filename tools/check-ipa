@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Opens the finished IPA and checks what is really inside. Runs on a Mac: tools/check-ipa <ipa> <version> <build>"""
+import hashlib, plistlib, subprocess, sys, tempfile, zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ipa, version, build = sys.argv[1:]
+with tempfile.TemporaryDirectory() as folder:
+    with zipfile.ZipFile(ipa) as z:
+        assert z.testzip() is None, "damaged zip"
+        names = z.namelist()
+        z.extractall(folder)
+    assert all(n.startswith("Payload/") for n in names), "files outside of Payload"
+    app = Path(folder) / "Payload/Eddah.app"
+    info = plistlib.loads((app / "Info.plist").read_bytes())
+    wanted = {"CFBundleIdentifier": "com.iicyber.eddah", "CFBundleShortVersionString": version, "CFBundleVersion": build,
+              "MinimumOSVersion": "18.0", "UIDeviceFamily": [1], "CFBundleExecutable": "Eddah", "CFBundleDisplayName": "عدّة",
+              "CFBundleSupportedPlatforms": ["iPhoneOS"]}
+    for key, value in wanted.items():
+        assert info.get(key) == value, f"{key} is {info.get(key)}, expected {value}"
+
+    arch = subprocess.run(["lipo", "-archs", app / "Eddah"], capture_output=True, text=True, check=True).stdout.split()
+    assert arch == ["arm64"], arch
+    for extra in ("_CodeSignature", "embedded.mobileprovision", "Frameworks", "PlugIns"):
+        assert not (app / extra).exists(), f"unexpected {extra}"
+
+    def digests(root):
+        return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob("*") if p.is_file()}
+    ours, theirs = digests(ROOT / "Data3D"), digests(app / "Data3D")
+    assert ours == theirs, f"3D data differs: {sorted(set(ours.items()) ^ set(theirs.items()))[:5]}"
+    assert not [n for n in names if "female" in n]
+    for name in info["UIAppFonts"] + ["muscles-ar.json", "BalooBhaijaan2-OFL.txt", "IBMPlexSansArabic-OFL.txt", "Assets.car"]:
+        assert (app / name).is_file(), f"missing {name}"
+    size = sum(p.stat().st_size for p in app.rglob("*") if p.is_file())
+    print(f"OK: {info['CFBundleIdentifier']} {version} ({build}), arm64, unsigned, {len(ours)} files of 3D data, "
+          f"IPA {Path(ipa).stat().st_size / 1e6:.0f} MB, installed {size / 1e6:.0f} MB")
