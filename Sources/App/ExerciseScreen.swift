@@ -118,6 +118,13 @@ struct ExerciseScreen: View {
                      onReady: { ready = true }, onError: { failure = String(describing: $0) })
         .opacity(ready ? 1 : 0)
         .overlay { if !ready { ProgressView() } }
+        // The close-up of a mistake is larger than the stage, so let it fade out above the buttons.
+        .overlay(alignment: .bottom) {
+          let color = wrong ? Color.wrongStage : .stage
+          LinearGradient(colors: [color.opacity(0), color], startPoint: .top, endPoint: .bottom)
+            .frame(height: 28)
+            .allowsHitTesting(false)
+        }
         .accessibilityElement()
         .accessibilityLabel(wrong ? "مجسم يوضح الغلط: \(TrialExercise.mistakeTitle)" : "مجسم يؤدي التمرين بالشكل الصحيح")
         .accessibilityValue(ready ? "" : "يحمّل")
