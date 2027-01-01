@@ -291,7 +291,8 @@ struct CardioResultScreen: View {
   @Environment(AppModel.self) private var model
   let run: CardioRun
   @State private var seconds = 0
-  @State private var distance, peak: Double?
+  @State private var distance: Double?
+  @State private var peak: Double?
   @State private var effort: CardioLog.Effort?
   @State private var asksDelete = false
 
