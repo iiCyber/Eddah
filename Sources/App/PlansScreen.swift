@@ -36,13 +36,16 @@ struct PlansScreen: View {
 
   private var header: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Text("الجداول").font(.heading(40, heavy: true)).tightLines().accessibilityAddTraits(.isHeader)
+      HStack {
+        Text("الجداول").font(.heading(40, heavy: true)).tightLines().accessibilityAddTraits(.isHeader)
+        Spacer()
+        Chip(name: "+ جديد", isOn: false) { edited = model.newDraft(name: "") }.accessibilityLabel("جدول جديد").accessibilityIdentifier("new-plan")
+      }
       ScrollView(.horizontal) {
         HStack(spacing: 8) {
           ForEach(model.plans) { plan in
             Chip(name: plan.name, isOn: plan.id == id) { chosen = plan.id; opened = [] }.accessibilityIdentifier("plan-" + plan.id)
           }
-          Chip(name: "+ جدول جديد", isOn: false) { edited = model.newDraft(name: "") }.accessibilityIdentifier("new-plan")
         }
         .padding(.horizontal, 20)
       }

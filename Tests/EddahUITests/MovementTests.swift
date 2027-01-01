@@ -47,6 +47,15 @@ final class MovementTests: XCTestCase {
     let wrong = Picture(save("33-mistake"), in: player.frame)
     XCTAssertTrue(app.staticTexts["الكوع مفتوح للخارج"].exists)
     XCTAssertGreaterThan(wrong.share(near: [0xF9, 0xDA, 0xD2], 3), 0.2, "the background is not pink: \(wrong.corner)")
+    // The body once was missing after this. Look at it for a while.
+    app.buttons["mistake-2"].tap()
+    var bodies: [Double] = []
+    for i in 1...6 {
+      sleep(1)
+      bodies.append(Picture(save("33-second-mistake-\(i)"), in: player.frame).greyish)
+    }
+    print("BODY", wrong.greyish, bodies)
+    XCTAssertGreaterThan(bodies.min()!, 0.07, "the body is not drawn: \(bodies)")
     app.buttons["right"].tap()
     sleep(2)
     let back = Picture(save("34-correct-again"), in: player.frame)
@@ -102,6 +111,8 @@ struct Picture {
   func share(near c: [Int], _ limit: Int) -> Double {
     count { abs($0 - c[0]) <= limit && abs($1 - c[1]) <= limit && abs($2 - c[2]) <= limit }
   }
+  /// The skin, and some metal.
+  var greyish: Double { count { r, g, b in max(r, g, b) - min(r, g, b) < 26 && b >= r && max(r, g, b) > 110 && max(r, g, b) < 235 } }
   var reddish: Double { count { r, g, b in r > g + 50 && r > b + 50 } }
   func difference(_ other: Picture) -> Double {
     var changed = 0

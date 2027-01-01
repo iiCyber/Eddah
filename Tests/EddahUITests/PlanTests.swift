@@ -59,8 +59,6 @@ final class PlanTests: XCTestCase {
     // The name is missing.
     tab(app, "الجداول")
     app.wait("plan-name")
-    app.swipeUp()
-    app.buttons["plan-full-body"].firstMatch.swipeLeft()
     app.wait("new-plan").tap()
     app.wait("save-plan").tap()
     XCTAssertTrue(app.staticTexts["اكتب اسم للجدول."].waitForExistence(timeout: 10))

@@ -121,6 +121,7 @@ struct LibraryBrowser: View {
         }
       } label: {
         Label(tool?.name ?? "الأداة", systemImage: "line.3.horizontal.decrease").font(.textBold(15)).lineLimit(1).foregroundStyle(tool == nil ? Color.deepGreen : .white)
+          .fixedSize()
           .padding(.horizontal, 14).frame(minHeight: 44)
           .background(tool == nil ? Color.soft : .action, in: Capsule())
       }
