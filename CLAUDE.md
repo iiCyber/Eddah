@@ -43,6 +43,8 @@ Personal iPhone workout tracker for one user, Nawaf. Arabic only, RTL, offline.
 
 ## Progress
 
-All eight stages of section 15 are built. Migration `v1` may still be edited until 1.0 is published: then write its fixtures again (see `UpgradeTests`). After that, never: add `v2`.
+All eight stages of section 15 are built, and version 1.0.0 is the first full release. Migration `v1` must never be edited again: add `v2` with its own fixture and upgrade test.
+
+Once the body was missing in one simulator picture of a second mistake. It never came back; `MovementTests` watches for it.
 
 The UI tests are in four groups on CI (`SessionTests`, `PlanTests`, `HistoryTests`, the rest), and save pictures of every screen. They use `EDDAH_TEST`, `EDDAH_NOW` and `EDDAH_FOLDER` (see `AppModel`).
