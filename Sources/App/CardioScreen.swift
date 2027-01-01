@@ -52,7 +52,7 @@ struct CardioSetupScreen: View {
       .padding(.horizontal, 20).padding(.vertical, 8)
       .accessibilityIdentifier("start-cardio")
     }
-    .onAppear { machine = model.cardioMachine; program = planned }
+    .onAppear { machine = model.cardioMachine; program = planned; Sound.shared.prepare() }
     .sheet(item: $levels) { request in
       LevelsEditor(machine: machine, starts: request.starts) { if request.starts { start() } }
     }
@@ -162,7 +162,7 @@ struct CardioScreen: View {
   @State private var asksEnd = false
 
   var body: some View {
-    TimelineView(.periodic(from: .now, by: 0.25)) { _ in
+    TimelineView(.periodic(from: .now, by: 0.5)) { _ in
       let now = Now.date
       VStack(spacing: 0) {
         stage(now)

@@ -1,4 +1,3 @@
-import AVFoundation
 import UIKit
 import UserNotifications
 
@@ -7,7 +6,6 @@ import UserNotifications
 final class Bell {
   static let shared = Bell()
   private static let sound = "rest-over.wav"
-  private var player: AVAudioPlayer?
   private let center = UNUserNotificationCenter.current()
   private let id = "rest"
   /// A newer rest must not be replaced by an older one that was still waiting for the permission.
@@ -15,19 +13,9 @@ final class Bell {
 
   func tap() { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
 
-  /// Over the music, and also with the silent switch on, because headphones would stay silent too.
   func ring() {
     UINotificationFeedbackGenerator().notificationOccurred(.success)
-    guard let url = Bundle.main.url(forResource: Self.sound, withExtension: nil) else { return }
-    try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers, .duckOthers])
-    try? AVAudioSession.sharedInstance().setActive(true)
-    player = try? AVAudioPlayer(contentsOf: url)
-    player?.play()
-    Task {
-      try? await Task.sleep(for: .seconds(1.6))
-      // The music gets loud again.
-      if player?.isPlaying != true { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
-    }
+    Sound.shared.ring()
   }
 
   /// Asks for the permission the first time. iOS shows it only while the app is not on the screen.

@@ -82,8 +82,11 @@ final class CardioTests: XCTestCase {
     app.wait("light-grade")
     XCTAssertFalse(app.buttons["light-speed-up"].exists)
     app.swipeUp()
+    // The first voice after an installation takes long to load. The screen must not wait for it.
+    let tapped = Date()
     app.buttons["save-levels"].tap()
     app.wait("cardio-clock")
+    XCTAssertLessThan(Date().timeIntervalSince(tapped), 20)
     allowNotifications()
     XCTAssertEqual(app.text("cardio-level"), "4")
     app.buttons["skip"].tap()
