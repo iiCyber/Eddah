@@ -26,6 +26,12 @@ public struct SessionSummary: Hashable, Sendable {
     public let next: Suggestion?
     public var id: Int64 { exercise.id ?? 0 }
     public var left: Int { max(0, exercise.sets - sets.count) }
+    /// Sets in a row with the same weight, or without one.
+    public var groups: [[SetLog]] {
+      sets.reduce(into: []) { groups, set in
+        if let last = groups.last, last[0].load == set.load { groups[groups.count - 1].append(set) } else { groups.append([set]) }
+      }
+    }
   }
   public let session: Session
   public let items: [Item]

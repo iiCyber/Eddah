@@ -76,6 +76,19 @@ import Testing
     #expect(summary.unfinished.count == 6)
   }
 
+  @Test func summaryGroupsSetsAlsoWithoutWeight() throws {
+    let store = try makeStore()
+    let session = try store.start(day: store.day(1), at: sunday)
+    let squat = try store.openSession()!.exercises[0], plank = try store.openSession()!.exercises[6]
+    for (i, weight) in [40.0, 40, 45, 40].enumerated() { try store.log(LoggedSet(Weight(weight), 10), for: squat.id!, at: after(minutes: Double(i))) }
+    for i in 0..<2 { try store.log(LoggedSet(nil, 40), for: plank.id!, at: after(minutes: 10 + Double(i))) }
+    try store.finish(at: after(minutes: 20))
+    let items = try store.summary(of: session.id!, at: after(minutes: 20)).items
+    #expect(items[0].groups.map(\.count) == [2, 1, 1])
+    #expect(items[6].groups.map(\.count) == [2])
+    #expect(items[1].groups.isEmpty)
+  }
+
   @Test func nextTimeMatchesTheNextSession() throws {
     let store = try makeStore()
     for week in 0..<4 {

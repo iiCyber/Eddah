@@ -14,8 +14,8 @@ struct SummaryScreen: View {
             .font(.heading(40, heavy: true)).lineLimit(2).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader).accessibilityIdentifier("summary-title")
           HStack(alignment: .top, spacing: 0) {
             fact("\(Int((summary.duration / 60).rounded()))", "دقيقة")
-            fact("\(summary.done.count)", "تمارين")
-            fact("\(summary.sets)", "مجموعة")
+            fact("\(summary.done.count)", (3...10).contains(summary.done.count) ? "تمارين" : "تمرين")
+            fact("\(summary.sets)", (3...10).contains(summary.sets) ? "مجموعات" : "مجموعة")
           }
         }
         .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 26)
@@ -62,7 +62,7 @@ struct SummaryScreen: View {
       ExerciseTile(exercise: item.exercise.exerciseId)
       VStack(alignment: .leading, spacing: 2) {
         Text(model.name(item.exercise)).font(.textBold(17))
-        ForEach(Array(lines(item.sets).enumerated()), id: \.offset) { Text($0.element).font(.text(15)).foregroundStyle(Color.inkSecondary) }
+        ForEach(item.groups, id: \.self) { Text(line($0)).font(.text(15)).foregroundStyle(Color.inkSecondary) }
         if let next = item.next {
           Text("المرة الجاية: \(next.weight?.inKilograms ?? item.exercise.unit.text(next.goal))").font(.textBold(15)).foregroundStyle(Color.deepGreen)
           Text(next.reason.text).font(.text(14)).foregroundStyle(Color.inkSecondary)
@@ -75,15 +75,8 @@ struct SummaryScreen: View {
     .accessibilityElement(children: .combine)
   }
 
-  /// Sets with the same weight in one line.
-  private func lines(_ sets: [SetLog]) -> [String] {
-    var groups: [[SetLog]] = []
-    for set in sets {
-      if groups.last?.last?.load == set.load { groups[groups.count - 1].append(set) } else { groups.append([set]) }
-    }
-    return groups.map { group in
-      let amounts = group.map { "\($0.amount)" }.joined(separator: "، ") + (group[0].amountUnit == .seconds ? " ثانية" : "")
-      return group[0].load.map { "\($0.inKilograms): \(amounts)" } ?? amounts
-    }
+  private func line(_ group: [SetLog]) -> String {
+    let amounts = group.map { "\($0.amount)" }.joined(separator: "، ") + (group[0].amountUnit == .seconds ? " ثانية" : "")
+    return group[0].load.map { "\($0.inKilograms): \(amounts)" } ?? amounts
   }
 }
