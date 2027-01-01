@@ -229,7 +229,7 @@ struct AddToPlanSheet: View {
             HStack {
               VStack(alignment: .leading, spacing: 1) {
                 Text(day.day.title).font(.textBold(17))
-                Text("\(day.day.fullName)، \(exercises(day.items.count))").font(.text(14)).foregroundStyle(Color.inkSecondary)
+                Text(verbatim: "\(day.day.fullName)، \(exercises(day.items.count))").font(.text(14)).foregroundStyle(Color.inkSecondary)
               }
               Spacer()
               if isThere { Text("موجود").font(.textMedium(15)).foregroundStyle(Color.inkSecondary) } else {

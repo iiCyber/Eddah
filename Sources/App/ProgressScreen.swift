@@ -75,10 +75,9 @@ struct ProgressScreen: View {
     let now = Now.date, start = span.months.flatMap { Calendar.current.date(byAdding: .month, value: -$0, to: now) } ?? progress.points.first?.date ?? now
     let points = progress.points.filter { $0.date >= start }
     if let current = point ?? progress.points.last {
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .bottom) { headline(progress, current, first: points.first); Spacer(minLength: 8); spans }
-        VStack(alignment: .leading, spacing: 10) { headline(progress, current, first: points.first); spans }
-      }
+      // The line below has the whole width, so that nothing moves while a finger is on the chart.
+      HStack(alignment: .center) { headline(progress, current); Spacer(minLength: 8); spans }.padding(.top, 8)
+      caption(progress, current, first: points.first).font(.textMedium(16)).foregroundStyle(Color.onStage).lineLimit(1).minimumScaleFactor(0.7)
       if points.count < 2 {
         Text(progress.points.count < 2 ? "الرسم يبدأ من ثاني جلسة لهالتمرين." : "ما فيه جلستين في هالمدة. جرّب مدة أطول.")
           .font(.text(16)).frame(maxWidth: .infinity, minHeight: 120, alignment: .leading).accessibilityIdentifier("short-chart")
@@ -98,22 +97,19 @@ struct ProgressScreen: View {
     }
   }
 
-  private func headline(_ progress: ExerciseProgress, _ current: ExerciseProgress.Point, first: ExerciseProgress.Point?) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
-      HStack(alignment: .firstTextBaseline, spacing: 6) {
-        Text(number(progress.value(current), digits: 1)).font(.heading(60, heavy: true)).tightLines().monospacedDigit().accessibilityIdentifier("now")
-        Text(unit(progress)).font(.heading(24, heavy: true))
-      }
-      .fixedSize()
-      Group {
-        if point != nil { Text("\(day(current.date))، \(text(progress, current))") }
-        else if let weight = current.weight, weight.unit == .lb { Text("على الجهاز \(weight.text)") }
-        else if let first, first.id != current.id { Text("بدأت بـ \(number(progress.value(first), digits: 1)) \(unit(progress))") }
-        else { Text(day(current.date)) }
-      }
-      .font(.textMedium(16)).foregroundStyle(Color.onStage)
+  private func headline(_ progress: ExerciseProgress, _ current: ExerciseProgress.Point) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 6) {
+      Text(number(progress.value(current), digits: 1)).font(.heading(60, heavy: true)).tightLines().monospacedDigit().lineLimit(1).minimumScaleFactor(0.5).accessibilityIdentifier("now")
+      Text(unit(progress)).font(.heading(24, heavy: true)).lineLimit(1)
     }
+    .dynamicTypeSize(...DynamicTypeSize.large)
     .accessibilityElement(children: .combine)
+  }
+  private func caption(_ progress: ExerciseProgress, _ current: ExerciseProgress.Point, first: ExerciseProgress.Point?) -> Text {
+    if point != nil { Text(verbatim: "\(day(current.date))، \(text(progress, current))") }
+    else if let weight = current.weight, weight.unit == .lb { Text("على الجهاز \(weight.text)") }
+    else if let first, first.id != current.id { Text(verbatim: "بدأت بـ \(number(progress.value(first), digits: 1)) \(unit(progress))") }
+    else { Text(day(current.date)) }
   }
 
   private var spans: some View {
@@ -128,6 +124,7 @@ struct ProgressScreen: View {
         .accessibilityIdentifier("span-\(item)")
       }
     }
+    .dynamicTypeSize(...DynamicTypeSize.xLarge)
     .fixedSize()
     .padding(4)
     .background(Color(hex: 0xA2DABF), in: RoundedRectangle(cornerRadius: 18))
@@ -276,13 +273,13 @@ private let arabicDates: Date.FormatStyle = {
   calendar.timeZone = .autoupdatingCurrent
   return Date.FormatStyle(locale: Locale(identifier: "ar_SA@numbers=latn;calendar=gregorian"), calendar: calendar, timeZone: .autoupdatingCurrent)
 }()
-/// 5 يناير, and the year when it is another one.
+/// 5 يناير, and the year when it is another one. Put together here, because iOS adds commas.
 func day(_ date: Date) -> String {
-  let style = arabicDates.day().month(.wide)
-  return date.formatted(Calendar.current.isDate(date, equalTo: Now.date, toGranularity: .year) ? style : style.year())
+  let short = date.formatted(arabicDates.day()) + " " + date.formatted(arabicDates.month(.wide))
+  return Calendar.current.isDate(date, equalTo: Now.date, toGranularity: .year) ? short : short + " " + date.formatted(arabicDates.year())
 }
-func monthName(_ date: Date) -> String { date.formatted(arabicDates.month(.wide).year()) }
-func dayAndTime(_ date: Date) -> String { date.formatted(arabicDates.day().month(.wide).year().hour().minute()) }
+func monthName(_ date: Date) -> String { date.formatted(arabicDates.month(.wide)) + " " + date.formatted(arabicDates.year()) }
+func dayAndTime(_ date: Date) -> String { day(date) + "، " + date.formatted(arabicDates.hour().minute()) }
 
 // MARK: The chart
 
@@ -364,7 +361,7 @@ private struct YearSheet: View {
       }
       if let report = model.yearReport(year) {
         ReportView(report: report.report, most: 12)
-        Text("\(count(report.records, "رقم قياسي واحد", "رقمين قياسيين", "أرقام قياسية", "رقم قياسي"))").font(.textBold(17)).accessibilityIdentifier("year-records")
+        Text(verbatim: "\(count(report.records, "رقم قياسي واحد", "رقمين قياسيين", "أرقام قياسية", "رقم قياسي"))").font(.textBold(17)).accessibilityIdentifier("year-records")
       }
     }
   }

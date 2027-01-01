@@ -110,7 +110,8 @@ final class HistoryTests: XCTestCase {
     waist.typeText("84.5")
     save("70-measures")
     app.buttons["save-measures"].tap()
-    XCTAssertTrue(app.wait("measures").exists)
+    app.wait("measures")
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '84.5'")).firstMatch.exists)
   }
 
   func testSettings() throws {
@@ -121,7 +122,8 @@ final class HistoryTests: XCTestCase {
     app.wait("settings").tap()
     XCTAssertTrue(app.wait("backup-status").label.contains("النسخ مو مفعّل"))
     save("71-settings")
-    app.buttons["choose-folder"].tap()
+    // The warning behind the settings has the same button.
+    app.buttons.matching(identifier: "choose-folder").allElementsBoundByIndex.last!.tap()
     XCTAssertTrue(app.buttons["backup-now"].waitForExistence(timeout: 15))
     XCTAssertTrue(app.wait("backup-status").label.contains("منسوخ"), app.wait("backup-status").label)
     XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("Eddah-") }.count, 1)
@@ -176,6 +178,9 @@ final class HistoryTests: XCTestCase {
     XCTAssertTrue(end.waitForExistence(timeout: 15))
     save("85-forgotten")
     end.tap()
+    app.wait("summary-title")
+    save("85-forgotten-summary")
+    app.buttons["done"].tap()
     app.wait("start")
     XCTAssertTrue(app.buttons["day-2"].exists)
   }

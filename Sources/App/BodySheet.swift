@@ -43,7 +43,7 @@ struct BodySheet: View {
                       start: weeks[0].start, end: weeks.last!.start, steps: false, selected: $selected)
           .frame(height: 130).padding(10).background(Color.stage, in: RoundedRectangle(cornerRadius: 24))
         let shown = weeks[min(weeks.count - 1, selected ?? weeks.count - 1)]
-        Text("أسبوع \(day(shown.start)): \(number(shown.kilograms, digits: 1)) كجم").font(.text(16))
+        Text(verbatim: "أسبوع \(day(shown.start)): \(number(shown.kilograms, digits: 1)) كجم").font(.text(16))
       } else {
         Text("الرسم يبدأ من ثاني أسبوع تسجّل فيه وزنك. نعرض متوسط الأسبوع لأن وزن اليوم يتغير مع الموية والأكل.").font(.text(15)).foregroundStyle(Color.inkSecondary)
       }

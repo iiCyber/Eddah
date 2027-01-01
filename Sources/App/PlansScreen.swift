@@ -481,7 +481,7 @@ struct ReportView: View {
             ExerciseTile(exercise: lift.exercise)
             VStack(alignment: .leading, spacing: 1) {
               Text(model.content.name(lift.exercise)).font(.textBold(16))
-              Text("من \(lift.first.inKilograms) إلى \(lift.last.inKilograms)").font(.text(14)).foregroundStyle(Color.inkSecondary)
+              Text(verbatim: "من \(lift.first.inKilograms) إلى \(lift.last.inKilograms)").font(.text(14)).foregroundStyle(Color.inkSecondary)
             }
             Spacer(minLength: 0)
           }

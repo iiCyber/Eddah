@@ -84,7 +84,7 @@ struct TodayScreen: View {
       Button("أكمّلها") { model.resume() }
     } message: {
       if let open = model.forgotten {
-        Text("\(open.session.dayName ?? "")، \(open.cardio == nil ? "وآخر مجموعة كانت" : "وبدت") \(dayAndTime(open.lastActivity))")
+        Text(verbatim: "\(open.session.dayName ?? "")، \(open.cardio == nil ? "وآخر مجموعة كانت" : "وبدت") \(dayAndTime(open.lastActivity))")
       }
     }
   }

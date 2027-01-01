@@ -58,6 +58,7 @@ struct SessionScreen: View {
       HStack(alignment: .bottom, spacing: 8) {
         VStack(alignment: .leading, spacing: 2) {
           Text(model.name(exercise)).font(.heading(30, heavy: true)).tightLines().lineLimit(3).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .accessibilityIdentifier("exercise")
           if let note = model.profile(of: exercise.exerciseId)?.note { Text(note).font(.textMedium(15)).foregroundStyle(Color.onStage).lineLimit(3) }
           Button { panel = .movement(exercise.exerciseId) } label: {
@@ -242,7 +243,7 @@ private struct LogPanel: View {
     HStack(spacing: 10) {
       VStack(alignment: .leading, spacing: 0) {
         Text("أول شي مجموعة إحماء").font(.textBold(16))
-        Text("\(AmountUnit.reps.text(set.amount)) بوزن \(set.weight?.text ?? "")").font(.text(15)).foregroundStyle(Color.inkSecondary)
+        Text(verbatim: "\(AmountUnit.reps.text(set.amount)) بوزن \(set.weight?.text ?? "")").font(.text(15)).foregroundStyle(Color.inkSecondary)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       IconButton("xmark", "بدون إحماء") { skipsWarmup = true }.foregroundStyle(Color.inkSecondary)
