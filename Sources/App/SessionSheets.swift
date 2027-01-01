@@ -185,7 +185,9 @@ struct LoadEditor: View {
   @State private var type = LoadType.stack
   @State private var unit = WeightUnit.kg
   @State private var isList = false
-  @State private var step = "", first = "", list = ""
+  @State private var step = ""
+  @State private var first = ""
+  @State private var list = ""
 
   var body: some View {
     Sheet(title: "إعدادات الوزن") {
