@@ -1,0 +1,237 @@
+{
+ "version": 1,
+ "core": [
+  "arm-circles-front-back",
+  "barbell-bench-press",
+  "barbell-hip-thrust",
+  "barbell-romanian-deadlift",
+  "bird-dog",
+  "bodyweight-box-squat",
+  "bodyweight-elevated-push-up",
+  "bodyweight-hip-abduction",
+  "bodyweight-knee-push-ups",
+  "bodyweight-reverse-lunge",
+  "bodyweight-squat",
+  "bodyweight-step-up",
+  "cable-bar-curl",
+  "cable-bar-pushdown",
+  "cable-crossover-rear-delt-fly",
+  "cable-low-single-arm-lateral-raise",
+  "cable-low-to-high-fly",
+  "cable-overhead-press",
+  "cable-rope-face-pulls",
+  "cable-rope-hammer-curl",
+  "cable-rope-overhead-tricep-extension",
+  "cable-rope-pushdown",
+  "chest-supported-dumbbell-row",
+  "chest-supported-t-bar-row",
+  "dead-bug",
+  "dumbbell-bench-press",
+  "dumbbell-bulgarian-split-squat",
+  "dumbbell-curl",
+  "dumbbell-goblet-squat",
+  "dumbbell-hammer-curl",
+  "dumbbell-incline-bench-press",
+  "dumbbell-incline-hammer-curl",
+  "dumbbell-lateral-raise",
+  "dumbbell-row-unilateral",
+  "dumbbell-seated-lateral-raises",
+  "dumbbell-seated-overhead-press",
+  "dumbbell-seated-overhead-tricep-extension",
+  "dumbbell-seated-rear-delt-fly",
+  "dumbbell-stiff-leg-deadlift",
+  "elbow-side-plank",
+  "elliptical",
+  "front-plank-on-elbows",
+  "glute-bridge",
+  "high-knees-running",
+  "hip-circles",
+  "incline-machine-chest-press",
+  "incline-push-up",
+  "incline-treadmill-walk",
+  "jumping-jack",
+  "lat-pulldown",
+  "leg-swings-front-to-back",
+  "lying-leg-curl",
+  "lying-straight-leg-raise",
+  "machine-45-degree-back-extension",
+  "machine-assisted-pull-up",
+  "machine-chest-press",
+  "machine-crunch",
+  "machine-hack-squat",
+  "machine-hip-thrust",
+  "machine-lateral-raise",
+  "machine-leg-extension",
+  "machine-leg-press",
+  "machine-neutral-row",
+  "machine-plate-loaded-leg-extension",
+  "machine-preacher-curl",
+  "machine-pulldown",
+  "machine-seated-cable-row",
+  "machine-seated-calf-raise",
+  "machine-tricep-extension",
+  "neutral-grip-lat-pulldown",
+  "push-up",
+  "reverse-crunch",
+  "reverse-pec-deck",
+  "seated-calf-raise",
+  "seated-dumbbell-curl",
+  "seated-leg-curl",
+  "selectorized-overhead-press-machine",
+  "single-leg-standing-calf-raise",
+  "smith-machine-seated-overhead-press",
+  "stability-ball-leg-curl",
+  "standing-calf-raise-machine",
+  "supermans",
+  "treadmill-run",
+  "walking-knee-hugs",
+  "wall-sit"
+ ],
+ "substitutes": {
+  "machine-hack-squat": [
+   "machine-leg-press",
+   "dumbbell-goblet-squat",
+   "dumbbell-bulgarian-split-squat"
+  ],
+  "machine-leg-press": [
+   "machine-hack-squat",
+   "dumbbell-goblet-squat",
+   "machine-leg-extension"
+  ],
+  "dumbbell-stiff-leg-deadlift": [
+   "barbell-romanian-deadlift",
+   "machine-hip-thrust",
+   "machine-45-degree-back-extension"
+  ],
+  "machine-chest-press": [
+   "dumbbell-bench-press",
+   "barbell-bench-press",
+   "push-up"
+  ],
+  "dumbbell-incline-bench-press": [
+   "incline-machine-chest-press",
+   "cable-low-to-high-fly",
+   "incline-push-up"
+  ],
+  "dumbbell-bench-press": [
+   "machine-chest-press",
+   "barbell-bench-press",
+   "push-up"
+  ],
+  "lat-pulldown": [
+   "neutral-grip-lat-pulldown",
+   "machine-assisted-pull-up",
+   "machine-pulldown"
+  ],
+  "machine-seated-cable-row": [
+   "chest-supported-dumbbell-row",
+   "machine-neutral-row",
+   "dumbbell-row-unilateral"
+  ],
+  "chest-supported-t-bar-row": [
+   "chest-supported-dumbbell-row",
+   "machine-neutral-row",
+   "machine-seated-cable-row"
+  ],
+  "selectorized-overhead-press-machine": [
+   "dumbbell-seated-overhead-press",
+   "smith-machine-seated-overhead-press",
+   "cable-overhead-press"
+  ],
+  "dumbbell-lateral-raise": [
+   "machine-lateral-raise",
+   "cable-low-single-arm-lateral-raise",
+   "dumbbell-seated-lateral-raises"
+  ],
+  "reverse-pec-deck": [
+   "cable-rope-face-pulls",
+   "dumbbell-seated-rear-delt-fly",
+   "cable-crossover-rear-delt-fly"
+  ],
+  "seated-leg-curl": [
+   "lying-leg-curl",
+   "stability-ball-leg-curl",
+   "barbell-romanian-deadlift"
+  ],
+  "machine-leg-extension": [
+   "machine-plate-loaded-leg-extension",
+   "machine-leg-press",
+   "dumbbell-goblet-squat"
+  ],
+  "machine-seated-calf-raise": [
+   "standing-calf-raise-machine",
+   "single-leg-standing-calf-raise",
+   "seated-calf-raise"
+  ],
+  "standing-calf-raise-machine": [
+   "machine-seated-calf-raise",
+   "single-leg-standing-calf-raise",
+   "seated-calf-raise"
+  ],
+  "cable-rope-pushdown": [
+   "cable-bar-pushdown",
+   "cable-rope-overhead-tricep-extension",
+   "machine-tricep-extension"
+  ],
+  "cable-rope-overhead-tricep-extension": [
+   "cable-rope-pushdown",
+   "dumbbell-seated-overhead-tricep-extension",
+   "machine-tricep-extension"
+  ],
+  "cable-bar-curl": [
+   "dumbbell-curl",
+   "machine-preacher-curl",
+   "dumbbell-hammer-curl"
+  ],
+  "dumbbell-curl": [
+   "cable-bar-curl",
+   "machine-preacher-curl",
+   "seated-dumbbell-curl"
+  ],
+  "dumbbell-hammer-curl": [
+   "cable-rope-hammer-curl",
+   "dumbbell-curl",
+   "dumbbell-incline-hammer-curl"
+  ],
+  "front-plank-on-elbows": [
+   "dead-bug",
+   "elbow-side-plank",
+   "machine-crunch"
+  ],
+  "lying-straight-leg-raise": [
+   "reverse-crunch",
+   "machine-crunch",
+   "dead-bug"
+  ],
+  "machine-hip-thrust": [
+   "barbell-hip-thrust",
+   "glute-bridge",
+   "machine-45-degree-back-extension"
+  ],
+  "bodyweight-squat": [
+   "wall-sit",
+   "bodyweight-box-squat",
+   "bodyweight-step-up"
+  ],
+  "push-up": [
+   "bodyweight-knee-push-ups",
+   "incline-push-up",
+   "bodyweight-elevated-push-up"
+  ],
+  "glute-bridge": [
+   "bodyweight-hip-abduction",
+   "bird-dog",
+   "supermans"
+  ],
+  "bodyweight-reverse-lunge": [
+   "bodyweight-step-up",
+   "wall-sit",
+   "bodyweight-squat"
+  ],
+  "supermans": [
+   "bird-dog",
+   "glute-bridge",
+   "dead-bug"
+  ]
+ }
+}

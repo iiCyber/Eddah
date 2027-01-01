@@ -1,0 +1,40 @@
+{
+ "version": 1,
+ "moves": [
+  {
+   "exercise": "jumping-jack",
+   "name_ar": "جمبنق جاك",
+   "seconds": 45
+  },
+  {
+   "exercise": "arm-circles-front-back",
+   "name_ar": "دوران الذراعين",
+   "seconds": 40
+  },
+  {
+   "exercise": "hip-circles",
+   "name_ar": "دوران الحوض",
+   "seconds": 40
+  },
+  {
+   "exercise": "leg-swings-front-to-back",
+   "name_ar": "مرجحة الرجل",
+   "seconds": 45
+  },
+  {
+   "exercise": "walking-knee-hugs",
+   "name_ar": "ضم الركبة بالمشي",
+   "seconds": 45
+  },
+  {
+   "exercise": "bodyweight-squat",
+   "name_ar": "سكوات بوزن الجسم",
+   "seconds": 45
+  },
+  {
+   "exercise": "high-knees-running",
+   "name_ar": "رفع الركب السريع",
+   "seconds": 40
+  }
+ ]
+}

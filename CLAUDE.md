@@ -1,0 +1,38 @@
+# عدّة (Eddah)
+
+Personal iPhone workout tracker for one user, Nawaf. Arabic only, RTL, offline.
+
+**Read `docs/SPEC.md` before any work.** It is the source of truth. If a request conflicts with it, say so, then update the spec in the same change.
+
+## Working with Nawaf
+
+- Reply in Saudi colloquial Arabic, with English technical terms where useful. Be direct and short.
+- He is technical but not a professional developer. Explain what you built and why, step by step.
+- Never say something was tested if it was not. Separate what CI proved from what only his phone can prove.
+- He wants one complete release, not many small ones. The only early build is the 3D and signing trial at the end of stage 1.
+
+## Rules that must not break
+
+1. History belongs to the exercise ID, never to the plan or the day.
+2. The bundle ID `com.iicyber.eddah` never changes.
+3. Every set is saved to the database the moment it is logged.
+4. Every schema change is a new numbered migration with an upgrade test.
+5. Backup failures are always visible to the user.
+6. No network code, analytics, accounts, food tracking or AI coach.
+7. The repository is public: no personal data, backups or real weights.
+8. The coral colour `#EE6A54` is only for target muscles.
+9. An exercise is marked reviewed only if `content/reviews.json` lists its sources.
+10. Keep the MIT licence texts of the 3D project and gym3d inside the app.
+
+## Layout
+
+- `docs/SPEC.md`: full specification
+- `content/plans.json`: weekly plans with exercise IDs, sets, ranges and rest
+- `content/core-exercises.json`: 85 exercises to review, and substitutes
+- `content/warmup.json`, `content/muscles-ar.json`
+- `design/screens-1.png`, `design/screens-2.png`: approved look. `design/source/`: HTML of each screen, with exact sizes and colours
+- `assets/AppIcon-1024.png`
+
+## First task
+
+Stage 1 in section 15 of the spec: XcodeGen project, the GitHub Actions build, the data import, and one working 3D screen with the mint background and slow speed. Stop there and give Nawaf the trial IPA.

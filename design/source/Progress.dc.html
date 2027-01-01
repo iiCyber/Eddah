@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تطوري</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B7350}a:hover{color:#075239}
+button,a{font-family:inherit}
+.roll{scrollbar-width:none}.roll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #F4F8F4; color: #15302A; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 16px">
+<div class="roll" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding-bottom: 104px">
+<div style="background: #BDEBD3; border-radius: 0 0 36px 36px; padding: 60px 20px 18px; flex: none">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 40px; line-height: 1.15">تطوري</h1><div style="font-size: 14px; font-weight: 500; color: #1F5443">أرقام تجريبية</div></div>
+<div class="roll" style="display: flex; gap: 8px; overflow-x: auto; margin: 10px -20px 0; padding: 0 20px">
+<sc-for list="{{moves}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: {{t.bg}}; color: {{t.ink}}; font-weight: 600; font-size: 16px; white-space: nowrap; flex: none">{{t.name}}</button></sc-for>
+</div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; margin-top: 14px">
+<div><div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 60px; line-height: 1">{{now}} <span style="font-size: 24px">كجم</span></div><div style="font-size: 16px; font-weight: 500; color: #1F5443">بدأت بـ {{first}} كجم</div></div>
+<div style="display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: #A2DABF"><sc-for list="{{spans}}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 0; background: {{t.bg}}; color: #0B4532; font-weight: 600; font-size: 15px">{{t.name}}</button></sc-for></div>
+</div>
+<svg dir="ltr" width="350" height="160" viewBox="0 0 350 160" role="img" aria-label="{{alt}}" style="display: block; margin-top: 12px"><path d="{{area}}" fill="#9FDABD"></path><path d="{{line}}" fill="none" stroke="#0B5A40" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="{{cx}}" cy="{{cy}}" r="8" fill="#FFFFFF" stroke="#0B5A40" stroke-width="5"></circle></svg>
+<div style="display: flex; justify-content: space-between; font-size: 14px; color: #1F5443; margin-top: 4px"><span>{{from}}</span><span>اليوم</span></div>
+</div>
+<div style="padding: 18px 20px 0; flex: none">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.2">دقايق الكارديو</h2><div style="font-size: 15px; color: #46605A">آخر 6 أسابيع</div></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 112px; margin-top: 6px">
+<sc-for list="{{cardio}}" as="b" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2">{{b.v}}</div><div style="width: 100%; height: {{b.h}}; border-radius: 10px; background: {{b.bg}}"></div></div></sc-for>
+</div>
+</div>
+<div style="margin: 20px 20px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: none">
+<div><div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1">19</div><div style="font-size: 15px; line-height: 1.4; color: #46605A">يوم تمرين<br>هالشهر</div></div>
+<div><div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1">4</div><div style="font-size: 15px; line-height: 1.4; color: #46605A">أرقام قياسية<br>هالشهر</div></div>
+<div><div dir="ltr" style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1; text-align: right">−1.2</div><div style="font-size: 15px; line-height: 1.4; color: #46605A">كجم من وزنك<br>هالشهر</div></div>
+</div>
+</div>
+<nav aria-label="أقسام التطبيق" style="position: absolute; right: 0; left: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 8px 14px 22px; background: #FFFFFF; border-top: 1px solid #DDE7E0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #46605A; font-size: 13px; font-weight: 500"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 12h10M6 6v12M2.5 9v6M20 6v12M23.5 9v6"></path></svg>اليوم</a>
+<a href="Plans.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #46605A; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"></rect><path d="M8 2.8v4M16 2.8v4M3.5 10.5h17"></path></svg>الجداول</a>
+<a href="Library.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #46605A; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.8" r="2.6"></circle><path d="M5 10.2c4.6 1.6 9.4 1.6 14 0M9.3 11.4V21M14.7 11.4V21M9.3 16h5.4"></path></svg>المكتبة</a>
+<a href="Progress.dc.html" aria-current="page" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #0B7350; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-5M12 20V10M19 20V4"></path></svg>تطوري</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { m: 0, year: false }; }
+renderVals() {
+const s = this.state, data = [
+['إنكلاين دمبل', [10, 10, 10, 12.5, 12.5, 12.5, 12.5, 15, 12.5, 15, 15, 15], [10, 12.5, 15, 15, 17.5, 17.5, 15, 17.5, 20, 20, 20, 22.5]],
+['هاك سكوات', [20, 20, 25, 25, 30, 30, 30, 35, 35, 35, 40, 40], [20, 30, 40, 40, 45, 50, 40, 50, 55, 60, 60, 65]],
+['لات بول داون', [27, 27, 32, 32, 32, 36, 36, 36, 36, 41, 41, 41], [27, 36, 41, 41, 45, 45, 41, 45, 50, 50, 50, 54]]
+];
+const d = data[s.m][s.year ? 2 : 1], lo = Math.min(...d) * 0.7, hi = Math.max(...d), n = d.length;
+const x = (i) => 340 - (i * 330) / (n - 1), y = (v) => 148 - ((v - lo) / (hi - lo)) * 134;
+let line = 'M' + x(0) + ' ' + y(d[0]);
+for (let i = 1; i < n; i++) line += ' H' + x(i).toFixed(1) + ' V' + y(d[i]).toFixed(1);
+const c = [90, 105, 120, 110, 130, 135];
+return {
+moves: data.map((q, i) => ({ name: q[0], on: i === s.m, bg: i === s.m ? '#0B5A40' : '#FFFFFF', ink: i === s.m ? '#FFFFFF' : '#0B4532', pick: () => this.setState({ m: i }) })),
+spans: [['3 شهور', false], ['سنة', true]].map(([name, v]) => ({ name, on: v === s.year, bg: v === s.year ? '#FFFFFF' : 'transparent', pick: () => this.setState({ year: v }) })),
+now: d[n - 1], first: d[0], line, area: line + ' V160 H' + x(0) + ' Z', cx: x(n - 1), cy: y(d[n - 1]),
+from: s.year ? 'قبل سنة' : 'قبل 3 شهور', alt: 'الوزن ارتفع من ' + d[0] + ' إلى ' + d[n - 1] + ' كجم',
+cardio: c.map((v, i) => ({ v, h: v * 0.62 + 'px', bg: i === c.length - 1 ? '#0B7350' : '#A5CDB9' }))
+};
+}
+}
+</script>
+</body>
+</html>

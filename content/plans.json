@@ -1,0 +1,967 @@
+{
+ "version": 1,
+ "week_starts": "sun",
+ "plans": [
+  {
+   "id": "full-body",
+   "name_ar": "فل بودي",
+   "status": "approved_default",
+   "weeks": 12,
+   "week": {
+    "sun": {
+     "type": "resistance",
+     "name_ar": "فل بودي 1",
+     "items": [
+      {
+       "exercise": "machine-hack-squat",
+       "name_ar": "هاك سكوات",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "machine-chest-press",
+       "name_ar": "ضغط صدر بالجهاز",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "lat-pulldown",
+       "name_ar": "لات بول داون",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "selectorized-overhead-press-machine",
+       "name_ar": "ضغط كتف بالجهاز",
+       "sets": 3,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 90
+      },
+      {
+       "exercise": "seated-leg-curl",
+       "name_ar": "ليق كيرل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "cable-rope-pushdown",
+       "name_ar": "دفع الترايسبس للأسفل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "front-plank-on-elbows",
+       "name_ar": "بلانك",
+       "sets": 2,
+       "min": 30,
+       "max": 60,
+       "unit": "seconds",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "mon": {
+     "type": "cardio",
+     "program": "intervals",
+     "minutes": 34
+    },
+    "tue": {
+     "type": "resistance",
+     "name_ar": "فل بودي 2",
+     "items": [
+      {
+       "exercise": "dumbbell-stiff-leg-deadlift",
+       "name_ar": "ديدليفت روماني بالدمبل",
+       "sets": 4,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "dumbbell-incline-bench-press",
+       "name_ar": "إنكلاين دمبل برس",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "machine-seated-cable-row",
+       "name_ar": "سحب أرضي",
+       "sets": 4,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "dumbbell-lateral-raise",
+       "name_ar": "رفرفة جانبية بالدمبل",
+       "sets": 3,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "cable-bar-curl",
+       "name_ar": "كيبل كيرل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "cable-rope-pushdown",
+       "name_ar": "دفع الترايسبس للأسفل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "lying-straight-leg-raise",
+       "name_ar": "رفع الأرجل",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "wed": {
+     "type": "cardio",
+     "program": "steady",
+     "minutes": 45
+    },
+    "thu": {
+     "type": "resistance",
+     "name_ar": "فل بودي 3",
+     "items": [
+      {
+       "exercise": "machine-hack-squat",
+       "name_ar": "هاك سكوات",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "dumbbell-bench-press",
+       "name_ar": "بنش برس بالدمبل",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "chest-supported-t-bar-row",
+       "name_ar": "تشست سبورتد رو",
+       "sets": 4,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "reverse-pec-deck",
+       "name_ar": "فراشة عكسية بالجهاز",
+       "sets": 3,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "dumbbell-curl",
+       "name_ar": "بايسبس كيرل بالدمبل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "machine-seated-calf-raise",
+       "name_ar": "رفع السمانة جالس",
+       "sets": 3,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "front-plank-on-elbows",
+       "name_ar": "بلانك",
+       "sets": 2,
+       "min": 30,
+       "max": 60,
+       "unit": "seconds",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "fri": {
+     "type": "rest"
+    },
+    "sat": {
+     "type": "rest"
+    }
+   }
+  },
+  {
+   "id": "upper-lower",
+   "name_ar": "علوي وسفلي",
+   "status": "draft",
+   "weeks": 12,
+   "week": {
+    "sun": {
+     "type": "resistance",
+     "name_ar": "علوي 1",
+     "items": [
+      {
+       "exercise": "dumbbell-bench-press",
+       "name_ar": "بنش برس بالدمبل",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "lat-pulldown",
+       "name_ar": "لات بول داون",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "selectorized-overhead-press-machine",
+       "name_ar": "ضغط كتف بالجهاز",
+       "sets": 3,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 90
+      },
+      {
+       "exercise": "machine-seated-cable-row",
+       "name_ar": "سحب أرضي",
+       "sets": 3,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "dumbbell-lateral-raise",
+       "name_ar": "رفرفة جانبية بالدمبل",
+       "sets": 3,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "dumbbell-curl",
+       "name_ar": "بايسبس كيرل بالدمبل",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "cable-rope-pushdown",
+       "name_ar": "دفع الترايسبس للأسفل",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "mon": {
+     "type": "resistance",
+     "name_ar": "سفلي 1",
+     "items": [
+      {
+       "exercise": "machine-hack-squat",
+       "name_ar": "هاك سكوات",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "dumbbell-stiff-leg-deadlift",
+       "name_ar": "ديدليفت روماني بالدمبل",
+       "sets": 3,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "machine-leg-extension",
+       "name_ar": "ليق اكستنشن",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "seated-leg-curl",
+       "name_ar": "ليق كيرل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "machine-seated-calf-raise",
+       "name_ar": "رفع السمانة جالس",
+       "sets": 4,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "front-plank-on-elbows",
+       "name_ar": "بلانك",
+       "sets": 2,
+       "min": 30,
+       "max": 60,
+       "unit": "seconds",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "tue": {
+     "type": "cardio",
+     "program": "steady",
+     "minutes": 45
+    },
+    "wed": {
+     "type": "resistance",
+     "name_ar": "علوي 2",
+     "items": [
+      {
+       "exercise": "dumbbell-incline-bench-press",
+       "name_ar": "إنكلاين دمبل برس",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "chest-supported-t-bar-row",
+       "name_ar": "تشست سبورتد رو",
+       "sets": 4,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "machine-chest-press",
+       "name_ar": "ضغط صدر بالجهاز",
+       "sets": 3,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "lat-pulldown",
+       "name_ar": "لات بول داون",
+       "sets": 3,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "reverse-pec-deck",
+       "name_ar": "فراشة عكسية بالجهاز",
+       "sets": 3,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "cable-bar-curl",
+       "name_ar": "كيبل كيرل",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "cable-rope-overhead-tricep-extension",
+       "name_ar": "ترايسبس خلف الرأس بالحبل",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "thu": {
+     "type": "resistance",
+     "name_ar": "سفلي 2",
+     "items": [
+      {
+       "exercise": "machine-leg-press",
+       "name_ar": "ليق برس",
+       "sets": 4,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "machine-hip-thrust",
+       "name_ar": "هب ثرست بالجهاز",
+       "sets": 3,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "seated-leg-curl",
+       "name_ar": "ليق كيرل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "machine-leg-extension",
+       "name_ar": "ليق اكستنشن",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "standing-calf-raise-machine",
+       "name_ar": "رفع السمانة واقف",
+       "sets": 3,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "lying-straight-leg-raise",
+       "name_ar": "رفع الأرجل",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "fri": {
+     "type": "rest"
+    },
+    "sat": {
+     "type": "rest"
+    }
+   }
+  },
+  {
+   "id": "legs-push-pull",
+   "name_ar": "أرجل ودفع وسحب",
+   "status": "draft",
+   "weeks": 12,
+   "week": {
+    "sun": {
+     "type": "resistance",
+     "name_ar": "أرجل",
+     "items": [
+      {
+       "exercise": "machine-hack-squat",
+       "name_ar": "هاك سكوات",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "dumbbell-stiff-leg-deadlift",
+       "name_ar": "ديدليفت روماني بالدمبل",
+       "sets": 3,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "machine-leg-press",
+       "name_ar": "ليق برس",
+       "sets": 3,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "seated-leg-curl",
+       "name_ar": "ليق كيرل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "machine-seated-calf-raise",
+       "name_ar": "رفع السمانة جالس",
+       "sets": 4,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "front-plank-on-elbows",
+       "name_ar": "بلانك",
+       "sets": 2,
+       "min": 30,
+       "max": 60,
+       "unit": "seconds",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "mon": {
+     "type": "cardio",
+     "program": "steady",
+     "minutes": 45
+    },
+    "tue": {
+     "type": "resistance",
+     "name_ar": "دفع",
+     "items": [
+      {
+       "exercise": "dumbbell-bench-press",
+       "name_ar": "بنش برس بالدمبل",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "dumbbell-incline-bench-press",
+       "name_ar": "إنكلاين دمبل برس",
+       "sets": 3,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "selectorized-overhead-press-machine",
+       "name_ar": "ضغط كتف بالجهاز",
+       "sets": 3,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 90
+      },
+      {
+       "exercise": "dumbbell-lateral-raise",
+       "name_ar": "رفرفة جانبية بالدمبل",
+       "sets": 3,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "cable-rope-pushdown",
+       "name_ar": "دفع الترايسبس للأسفل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "cable-rope-overhead-tricep-extension",
+       "name_ar": "ترايسبس خلف الرأس بالحبل",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "wed": {
+     "type": "cardio",
+     "program": "intervals",
+     "minutes": 34
+    },
+    "thu": {
+     "type": "resistance",
+     "name_ar": "سحب",
+     "items": [
+      {
+       "exercise": "lat-pulldown",
+       "name_ar": "لات بول داون",
+       "sets": 4,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "machine-seated-cable-row",
+       "name_ar": "سحب أرضي",
+       "sets": 4,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "chest-supported-t-bar-row",
+       "name_ar": "تشست سبورتد رو",
+       "sets": 3,
+       "min": 10,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 120
+      },
+      {
+       "exercise": "reverse-pec-deck",
+       "name_ar": "فراشة عكسية بالجهاز",
+       "sets": 3,
+       "min": 12,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "dumbbell-curl",
+       "name_ar": "بايسبس كيرل بالدمبل",
+       "sets": 3,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "dumbbell-hammer-curl",
+       "name_ar": "هامر كيرل",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "lying-straight-leg-raise",
+       "name_ar": "رفع الأرجل",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      }
+     ],
+     "after": {
+      "type": "cardio_light",
+      "minutes": 15
+     }
+    },
+    "fri": {
+     "type": "rest"
+    },
+    "sat": {
+     "type": "rest"
+    }
+   }
+  },
+  {
+   "id": "ramadan-home",
+   "name_ar": "رمضان في البيت",
+   "status": "draft",
+   "weeks": 4,
+   "week": {
+    "sun": {
+     "type": "resistance",
+     "name_ar": "جسم كامل",
+     "items": [
+      {
+       "exercise": "bodyweight-squat",
+       "name_ar": "سكوات بوزن الجسم",
+       "sets": 3,
+       "min": 12,
+       "max": 20,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "push-up",
+       "name_ar": "ضغط بوزن الجسم",
+       "sets": 3,
+       "min": 6,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "glute-bridge",
+       "name_ar": "رفع الحوض",
+       "sets": 3,
+       "min": 12,
+       "max": 20,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "bodyweight-reverse-lunge",
+       "name_ar": "طعنات للخلف",
+       "sets": 2,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "supermans",
+       "name_ar": "سوبرمان",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "front-plank-on-elbows",
+       "name_ar": "بلانك",
+       "sets": 2,
+       "min": 30,
+       "max": 60,
+       "unit": "seconds",
+       "rest_seconds": 60
+      }
+     ]
+    },
+    "mon": {
+     "type": "rest"
+    },
+    "tue": {
+     "type": "resistance",
+     "name_ar": "جسم كامل",
+     "items": [
+      {
+       "exercise": "bodyweight-squat",
+       "name_ar": "سكوات بوزن الجسم",
+       "sets": 3,
+       "min": 12,
+       "max": 20,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "push-up",
+       "name_ar": "ضغط بوزن الجسم",
+       "sets": 3,
+       "min": 6,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "glute-bridge",
+       "name_ar": "رفع الحوض",
+       "sets": 3,
+       "min": 12,
+       "max": 20,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "bodyweight-reverse-lunge",
+       "name_ar": "طعنات للخلف",
+       "sets": 2,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "supermans",
+       "name_ar": "سوبرمان",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "front-plank-on-elbows",
+       "name_ar": "بلانك",
+       "sets": 2,
+       "min": 30,
+       "max": 60,
+       "unit": "seconds",
+       "rest_seconds": 60
+      }
+     ]
+    },
+    "wed": {
+     "type": "rest"
+    },
+    "thu": {
+     "type": "resistance",
+     "name_ar": "جسم كامل",
+     "items": [
+      {
+       "exercise": "bodyweight-squat",
+       "name_ar": "سكوات بوزن الجسم",
+       "sets": 3,
+       "min": 12,
+       "max": 20,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "push-up",
+       "name_ar": "ضغط بوزن الجسم",
+       "sets": 3,
+       "min": 6,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "glute-bridge",
+       "name_ar": "رفع الحوض",
+       "sets": 3,
+       "min": 12,
+       "max": 20,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "bodyweight-reverse-lunge",
+       "name_ar": "طعنات للخلف",
+       "sets": 2,
+       "min": 8,
+       "max": 12,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "supermans",
+       "name_ar": "سوبرمان",
+       "sets": 2,
+       "min": 10,
+       "max": 15,
+       "unit": "reps",
+       "rest_seconds": 60
+      },
+      {
+       "exercise": "front-plank-on-elbows",
+       "name_ar": "بلانك",
+       "sets": 2,
+       "min": 30,
+       "max": 60,
+       "unit": "seconds",
+       "rest_seconds": 60
+      }
+     ]
+    },
+    "fri": {
+     "type": "rest"
+    },
+    "sat": {
+     "type": "rest"
+    }
+   }
+  }
+ ]
+}

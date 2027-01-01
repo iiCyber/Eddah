@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الرئيسية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B7350}a:hover{color:#075239}
+button,a{font-family:inherit}
+.roll{scrollbar-width:none}.roll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #F4F8F4; color: #15302A; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 16px">
+
+<div style="background: #BDEBD3; border-radius: 0 0 36px 36px; padding: 58px 20px 0; height: 418px; box-sizing: border-box; position: relative; flex: none">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.2; color: #0B5A40">عدّة</div>
+<div style="font-size: 14px; font-weight: 500; color: #1F5443">الأسبوع 1 من 12</div>
+</div>
+<h1 style="margin: 6px 0 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 44px; line-height: 1.15">فل بودي 2</h1>
+<div style="font-size: 16px; font-weight: 500; color: #1F5443; margin-top: 6px">7 تمارين وبعدها كارديو خفيف</div>
+<img src="img/hero.webp" alt="مجسم يؤدي إنكلاين دمبل برس والصدر ملوّن" style="position: absolute; left: 14px; bottom: 36px; width: 284px; height: 262px; object-fit: contain">
+<a href="Warmup.dc.html" style="position: absolute; right: 20px; left: 20px; bottom: -28px; height: 58px; border-radius: 20px; background: #0B7350; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 21px; box-shadow: 0 8px 18px rgba(11,90,64,.22)">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="transform: scaleX(-1)"><path d="M4 2.6v12.8a1 1 0 0 0 1.5.9l10.3-6.4a1 1 0 0 0 0-1.8L5.5 1.7A1 1 0 0 0 4 2.6z" fill="#FFFFFF"></path></svg>
+<span>ابدأ بالإحماء</span></a>
+</div>
+
+<div style="padding: 46px 20px 0; flex: none">
+<div style="position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: 56px; align-items: center">
+<div style="position: absolute; right: 4px; left: 4px; top: 24px; height: 8px; border-radius: 4px; background: #CBD8D0"></div>
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+<div style="position: relative; display: flex; justify-content: center; align-items: center; gap: 3px"><sc-for list="{{d.p}}" as="p" hint-placeholder-count="2"><div style="width: {{p.w}}; height: {{p.h}}; border-radius: {{p.r}}; box-sizing: border-box; background: {{d.bg}}; border: {{d.line}}"></div></sc-for></div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 4px; font-size: 13px; text-align: center; color: #46605A">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7"><div style="font-weight: {{d.w}}; color: {{d.ink}}">{{d.n}}</div></sc-for>
+</div>
+</div>
+
+<div class="roll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 20px 96px; display: flex; flex-direction: column">
+<sc-for list="{{moves}}" as="m" hint-placeholder-count="7">
+<a href="{{m.to}}" style="display: flex; align-items: center; gap: 14px; padding: 8px 0; text-decoration: none; color: #15302A; border-bottom: 1px solid #DDE7E0; flex: none">
+<img src="{{m.img}}" alt="" style="width: 60px; height: 60px; border-radius: 16px; background: #E1F3E8; object-fit: contain; flex: none">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 17px">{{m.name}}</span><span style="font-size: 14px; color: #46605A">{{m.part}}</span></span>
+<span dir="ltr" style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 17px; white-space: nowrap">{{m.sets}}</span>
+</a>
+</sc-for>
+</div>
+
+<nav aria-label="أقسام التطبيق" style="position: absolute; right: 0; left: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 8px 14px 22px; background: #FFFFFF; border-top: 1px solid #DDE7E0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #0B7350; font-size: 13px; font-weight: 600"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 12h10M6 6v12M2.5 9v6M20 6v12M23.5 9v6"></path></svg>اليوم</a>
+<a href="Plans.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #46605A; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"></rect><path d="M8 2.8v4M16 2.8v4M3.5 10.5h17"></path></svg>الجداول</a>
+<a href="Library.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #46605A; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.8" r="2.6"></circle><path d="M5 10.2c4.6 1.6 9.4 1.6 14 0M9.3 11.4V21M14.7 11.4V21M9.3 16h5.4"></path></svg>المكتبة</a>
+<a href="Progress.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #46605A; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-5M12 20V10M19 20V4"></path></svg>تطوري</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const done = { bg: '#0B7350', line: '0', ink: '#46605A', w: 400 };
+const now = { bg: '#FFFFFF', line: '3.500px solid #0B7350', ink: '#0B5A40', w: 600 };
+const next = { bg: '#A5CDB9', line: '0', ink: '#46605A', w: 400 };
+const rest = { bg: 'transparent', line: '0', ink: '#46605A', w: 400, p: [] };
+const iron = [{ w: '22px', h: '54px', r: '9px' }, { w: '16px', h: '16px', r: '8px' }], run = [{ w: '34px', h: '34px', r: '17px' }];
+const b = 'img/';
+return {
+week: [
+{ n: 'أحد', p: iron, ...done }, { n: 'اثنين', p: run, ...done }, { n: 'ثلاثاء', p: iron, ...now },
+{ n: 'أربعاء', p: run, ...next }, { n: 'خميس', p: iron, ...next }, { n: 'جمعة', ...rest }, { n: 'سبت', ...rest }
+],
+moves: [
+{ name: 'ديدليفت روماني بالدمبل', part: 'الفخذ الخلفي', sets: '4 × 10-12', img: b + 't-rdl.webp' },
+{ name: 'إنكلاين دمبل برس', part: 'أعلى الصدر', sets: '4 × 8-12', img: b + 't-inc.webp' },
+{ name: 'سحب أرضي', part: 'الظهر', sets: '4 × 10-12', img: b + 't-row.webp' },
+{ name: 'رفرفة جانبية بالدمبل', part: 'الكتف الجانبي', sets: '3 × 12-15', img: b + 't-lat.webp' },
+{ name: 'كيبل كيرل', part: 'البايسبس', sets: '3 × 10-15', img: b + 't-curl.webp' },
+{ name: 'دفع الترايسبس للأسفل', part: 'الترايسبس', sets: '3 × 10-15', img: b + 't-push.webp' },
+{ name: 'رفع الأرجل', part: 'البطن', sets: '2 × 10-15', img: b + 't-leg.webp' },
+{ name: 'كارديو خفيف', part: 'السير أو الإلبتكال', sets: '15 د', img: b + 'tread.webp', to: 'Cardio.dc.html' }
+].map((m) => ({ to: 'Exercise.dc.html', ...m }))
+};
+}
+}
+</script>
+</body>
+</html>

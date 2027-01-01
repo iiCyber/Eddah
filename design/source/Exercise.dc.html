@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التمرين 3D</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B7350}a:hover{color:#075239}
+button,a{font-family:inherit}
+.roll{scrollbar-width:none}.roll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #F4F8F4; color: #15302A; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 16px">
+
+<div style="background: {{stage}}; border-radius: 0 0 36px 36px; padding: 54px 20px 0; height: 470px; box-sizing: border-box; position: relative; flex: none; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 4px; margin-right: -10px; position: relative; z-index: 2">
+<a href="Set.dc.html" aria-label="رجوع" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #15302A; flex: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.2">إنكلاين دمبل برس</h1>
+</div>
+
+<div dir="ltr" onPointerDown="{{down}}" onPointerMove="{{drag}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" style="position: absolute; left: 0; right: 0; top: 92px; height: 300px; overflow: hidden; touch-action: none; cursor: grab; user-select: none">
+<div style="position: absolute; left: 25px; top: -20px; width: 340px; height: 340px; overflow: hidden">
+<img src="img/spin-good.webp" alt="مجسم 3D يؤدي التمرين بالشكل الصحيح" draggable="false" style="position: absolute; left: 0; top: 0; width: 4080px; height: 2720px; max-width: none; pointer-events: none; transform: {{shift}}; opacity: {{goodOn}}">
+<img src="img/spin-bad.webp" alt="مجسم 3D يوضح خطأ الكوع المفتوح" draggable="false" style="position: absolute; left: 0; top: 0; width: 4080px; height: 2720px; max-width: none; pointer-events: none; transform: {{shift}}; opacity: {{badOn}}">
+</div>
+</div>
+
+<div style="position: absolute; right: 20px; left: 20px; bottom: 18px; display: flex; align-items: center; gap: 10px; z-index: 2">
+<button type="button" aria-label="{{playLabel}}" onClick="{{toggle}}" style="width: 52px; height: 52px; border-radius: 26px; border: 0; background: #FFFFFF; color: #0B5A40; padding: 0; display: flex; align-items: center; justify-content: center; flex: none">
+<sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4.500" height="14" rx="1.600" fill="currentColor"></rect><rect x="11.500" y="3" width="4.500" height="14" rx="1.600" fill="currentColor"></rect></svg></sc-if>
+<sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.600v12.800a1 1 0 0 0 1.500.900l10.300-6.400a1 1 0 0 0 0-1.800L5.500 1.700A1 1 0 0 0 4 2.600z" fill="currentColor"></path></svg></sc-if>
+</button>
+<button type="button" onClick="{{speedUp}}" style="height: 52px; padding: 0 18px; border-radius: 26px; border: 0; background: #FFFFFF; color: #0B5A40; font-weight: 600; font-size: 16px; white-space: nowrap">{{speed}}</button>
+<div style="flex: 1"></div>
+<div style="font-size: 14px; font-weight: 500; color: #1F4A3D">اسحب عشان تلفّه</div>
+</div>
+</div>
+
+<div class="roll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 30px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 20px; background: #DDEAE2; flex: none">
+<button type="button" onClick="{{showGood}}" aria-pressed="{{isGood}}" style="height: 46px; border-radius: 16px; border: 0; background: {{gBg}}; color: {{gInk}}; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 19px; padding: 0">الصح</button>
+<button type="button" onClick="{{showBad}}" aria-pressed="{{isBad}}" style="height: 46px; border-radius: 16px; border: 0; background: {{bBg}}; color: {{bInk}}; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 19px; padding: 0">الغلط الشائع</button>
+</div>
+
+<sc-if value="{{isGood}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px 20px; flex: none">
+<div style="display: flex; align-items: center; gap: 9px"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 7px; background: #EE6A54"></span><span style="font-size: 16px"><strong style="font-weight: 600">الصدر</strong>، أساسية</span></div>
+<div style="display: flex; align-items: center; gap: 9px"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 7px; background: #F6BDB1"></span><span style="font-size: 16px"><strong style="font-weight: 600">الكتف الأمامي والترايسبس</strong>، مساعدة</span></div>
+</div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 17px; line-height: 1.5; flex: none">
+<li style="display: flex; gap: 14px"><strong style="font-weight: 600; width: 52px; flex: none; color: #0B5A40">البداية</strong><span>الكرسي مائل حوالي 30 درجة، ورجولك ثابتة على الأرض.</span></li>
+<li style="display: flex; gap: 14px"><strong style="font-weight: 600; width: 52px; flex: none; color: #0B5A40">الحركة</strong><span>نزّل الدمبل بهدوء لأعلى الصدر، والكوع مايل عن جسمك حوالي 45 درجة.</span></li>
+<li style="display: flex; gap: 14px"><strong style="font-weight: 600; width: 52px; flex: none; color: #0B5A40">النفس</strong><span>خذ نفس وأنت تنزّل، وطلّعه وأنت تدفع.</span></li>
+</ul>
+</sc-if>
+<sc-if value="{{isBad}}" hint-placeholder-val="{{ false }}">
+<div style="flex: none">
+<h2 style="margin: 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.25">الكوع مفتوح للخارج</h2>
+<p style="margin: 6px 0 0; font-size: 17px; line-height: 1.6">الأحمر على المجسم يوضح مكان الغلط. فتح الكوع بالكامل يزيد الضغط على الكتف.</p>
+<p style="margin: 10px 0 0; font-size: 17px; line-height: 1.6"><strong style="font-weight: 600; color: #0B5A40">صححها:</strong> قرّب الكوع من جسمك، ولو ما قدرت نزّل الوزن.</p>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { angle: 0, step: 7, playing: true, slow: false, bad: false };
+this.dir = -1;
+}
+componentDidMount() {
+const quiet = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (quiet) this.setState({ playing: false });
+let skip = 0;
+this.timer = setInterval(() => {
+if (!this.state.playing) return;
+if (this.state.slow && (skip = 1 - skip)) return;
+if (this.hold > 0) { this.hold--; return; }
+let n = this.state.step + this.dir;
+if (n <= 0 || n >= 7) { this.dir = n <= 0 ? 1 : -1; this.hold = 2; n = Math.max(0, Math.min(7, n)); }
+this.setState({ step: n });
+}, 130);
+}
+componentWillUnmount() { clearInterval(this.timer); }
+renderVals() {
+const s = this.state, on = '#FFFFFF', off = 'transparent';
+return {
+shift: 'translate(' + (-340 * s.angle) + 'px,' + (-340 * s.step) + 'px)',
+stage: s.bad ? '#F9DAD2' : '#BDEBD3',
+goodOn: s.bad ? 0 : 1, badOn: s.bad ? 1 : 0,
+isGood: !s.bad, isBad: s.bad,
+gBg: s.bad ? off : on, gInk: s.bad ? '#3B564E' : '#0B5A40',
+bBg: s.bad ? on : off, bInk: s.bad ? '#A93421' : '#3B564E',
+playing: s.playing, paused: !s.playing, playLabel: s.playing ? 'وقّف' : 'شغّل',
+speed: s.slow ? 'سرعة بطيئة' : 'سرعة عادية',
+toggle: () => this.setState({ playing: !s.playing }),
+speedUp: () => this.setState({ slow: !s.slow }),
+showGood: () => this.setState({ bad: false }), showBad: () => this.setState({ bad: true }),
+down: (e) => { this.from = { x: e.clientX, a: s.angle }; if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); },
+drag: (e) => { if (!this.from) return; const a = (((this.from.a - Math.round((e.clientX - this.from.x) / 26)) % 12) + 12) % 12; if (a !== this.state.angle) this.setState({ angle: a }); },
+up: () => { this.from = null; }
+};
+}
+}
+</script>
+</body>
+</html>

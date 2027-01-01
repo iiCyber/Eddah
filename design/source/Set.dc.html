@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تسجيل المجموعة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B7350}a:hover{color:#075239}
+button,a{font-family:inherit}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #F4F8F4; color: #15302A; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 16px">
+
+<div style="background: #BDEBD3; border-radius: 0 0 36px 36px; padding: 54px 20px 0; height: 270px; box-sizing: border-box; position: relative; flex: none">
+<div style="display: flex; justify-content: space-between; align-items: center; margin: 0 -8px">
+<a href="Main.dc.html" aria-label="رجوع" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #15302A"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+<div style="font-size: 15px; font-weight: 500; color: #1F5443">التمرين 2 من 7</div>
+<button type="button" aria-label="بدّل التمرين" style="width: 44px; height: 44px; border: 0; background: none; color: #15302A; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15.5 4.5L19 8l-3.5 3.5M20 16H5M8.500 12.5L5 16l3.500 3.500"></path></svg></button>
+</div>
+<div style="position: relative; z-index: 1; width: 176px">
+<h1 style="margin: 4px 0 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 32px; line-height: 1.12">إنكلاين دمبل برس</h1>
+<div style="font-size: 15px; font-weight: 500; color: #1F5443; margin-top: 2px">الكرسي على الدرجة 3</div>
+<a href="Exercise.dc.html" style="margin-top: 12px; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 22px; background: #FFFFFF; color: #0B5A40; font-weight: 600; font-size: 15px; text-decoration: none">شوف الحركة</a>
+</div>
+<img src="img/hero.webp" alt="مجسم يؤدي إنكلاين دمبل برس والصدر ملوّن" style="position: absolute; left: 2px; bottom: 8px; width: 206px; height: 190px; object-fit: contain">
+</div>
+
+<div style="padding: 16px 20px 0; flex: none">
+<div style="position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 54px; align-items: center">
+<div style="position: absolute; right: 0; left: 0; top: 23px; height: 8px; border-radius: 4px; background: #CBD8D0"></div>
+<sc-for list="{{sets}}" as="s" hint-placeholder-count="4">
+<div style="position: relative; display: flex; justify-content: center"><div style="width: 26px; height: 52px; border-radius: 10px; box-sizing: border-box; background: {{s.bg}}; border: {{s.line}}"></div></div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 4px; text-align: center; font-size: 14px; line-height: 1.35; white-space: pre-line; min-height: 38px; color: #46605A">
+<sc-for list="{{sets}}" as="s" hint-placeholder-count="4"><div style="font-weight: {{s.w}}; color: {{s.ink}}">{{s.label}}</div></sc-for>
+</div>
+</div>
+
+<sc-if value="{{logging}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; padding: 12px 20px 34px; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; background: #FFFFFF; border-radius: 28px; padding: 14px">
+<button type="button" aria-label="زد الوزن" onClick="{{wUp}}" style="width: 64px; height: 64px; border-radius: 22px; border: 0; background: #D6F0E1; color: #0B5A40; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 34px; line-height: 1; padding: 0">+</button>
+<div style="text-align: center"><div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 60px; line-height: 1">{{weight}}</div><div style="font-size: 15px; color: #46605A">كجم للدمبل الواحد</div></div>
+<button type="button" aria-label="نزّل الوزن" onClick="{{wDown}}" style="width: 64px; height: 64px; border-radius: 22px; border: 0; background: #D6F0E1; color: #0B5A40; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 34px; line-height: 1; padding: 0">−</button>
+</div>
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center; background: #FFFFFF; border-radius: 28px; padding: 14px">
+<button type="button" aria-label="زد العدات" onClick="{{rUp}}" style="width: 64px; height: 64px; border-radius: 22px; border: 0; background: #D6F0E1; color: #0B5A40; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 34px; line-height: 1; padding: 0">+</button>
+<div style="text-align: center"><div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 60px; line-height: 1">{{reps}}</div><div style="font-size: 15px; color: #46605A">عدّات، المطلوب 8 إلى 12</div></div>
+<button type="button" aria-label="نقّص العدات" onClick="{{rDown}}" style="width: 64px; height: 64px; border-radius: 22px; border: 0; background: #D6F0E1; color: #0B5A40; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 34px; line-height: 1; padding: 0">−</button>
+</div>
+<div>
+<div style="font-weight: 600; font-size: 17px; margin-bottom: 10px">كيف كانت المجموعة؟</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<button type="button" onClick="{{easy}}" style="height: 68px; border-radius: 20px; border: 2px solid #0B7350; background: #FFFFFF; color: #0B5A40; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 21px; padding: 0">سهلة</button>
+<button type="button" onClick="{{right}}" style="height: 68px; border-radius: 20px; border: 2px solid #0B7350; background: #0B7350; color: #FFFFFF; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 21px; padding: 0">مناسبة</button>
+<button type="button" onClick="{{hard}}" style="height: 68px; border-radius: 20px; border: 2px solid #15302A; background: #15302A; color: #FFFFFF; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 21px; padding: 0">صعبة</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{resting}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; padding: 18px 20px 30px; display: flex; flex-direction: column; justify-content: space-between">
+<div style="text-align: center">
+<div style="font-weight: 600; font-size: 17px; color: #1F5443">ارتاح</div>
+<div dir="ltr" role="timer" style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 104px; line-height: 1; font-variant-numeric: tabular-nums">{{clock}}</div>
+<div style="margin: 10px auto 0; width: 100%; height: 12px; border-radius: 6px; background: #D6E3DB; overflow: hidden"><div style="height: 100%; width: {{left}}; border-radius: 6px; background: #0B7350"></div></div>
+</div>
+<div style="background: #FFFFFF; border-radius: 24px; padding: 16px 20px; display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; min-width: 0"><div style="font-weight: 600; font-size: 17px">المجموعة الجاية</div><div style="font-size: 15px; color: #46605A">{{why}}</div></div>
+<div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 34px; line-height: 1; white-space: nowrap">{{weight}} <span style="font-size: 18px">كجم</span></div>
+</div>
+<div style="display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px">
+<button type="button" onClick="{{more}}" style="height: 60px; border-radius: 20px; border: 0; background: #D6F0E1; color: #0B5A40; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 19px; padding: 0">زد 30 ثانية</button>
+<button type="button" onClick="{{go}}" style="height: 60px; border-radius: 20px; border: 0; background: #0B7350; color: #FFFFFF; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 20px; padding: 0">ابدأ المجموعة</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{finished}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; padding: 30px 20px 30px; display: flex; flex-direction: column; justify-content: space-between; text-align: center">
+<div>
+<h2 style="margin: 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 40px; line-height: 1.2">خلصت التمرين</h2>
+<div style="font-size: 17px; color: #46605A; margin-top: 6px">المرة الجاية تبدأ بوزن <strong style="color: #15302A">{{weight}} كجم</strong></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="Main.dc.html" style="height: 60px; border-radius: 20px; background: #0B7350; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 20px">التالي: سحب أرضي</a>
+<button type="button" onClick="{{again}}" style="height: 48px; border: 0; background: none; color: #0B5A40; font-weight: 600; font-size: 16px">عدّل المجموعات</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.start = { log: [{ w: 10, r: 11 }], weight: 10, reps: 10, phase: 'log', left: 120, total: 120, why: '' };
+this.state = { ...this.start };
+}
+componentDidMount() {
+this.timer = setInterval(() => {
+if (this.state.phase !== 'rest') return;
+if (this.state.left <= 1) this.setState({ phase: 'log', left: 0 });
+else this.setState({ left: this.state.left - 1 });
+}, 1000);
+}
+componentWillUnmount() { clearInterval(this.timer); }
+save(feel) {
+const { log, weight, reps } = this.state;
+const low = reps < 8;
+let next = weight, why = 'نفس الوزن، لأنه مناسب لك';
+if (feel === 'hard' || low) { next = Math.max(2.5, weight - 2.5); why = low ? 'أخف، لأنك ما وصلت 8 عدّات' : 'أخف، لأن الأخيرة كانت صعبة'; }
+else if (feel === 'easy') { next = weight + 2.5; why = 'أثقل، لأن الأخيرة كانت سهلة'; }
+const all = [...log, { w: weight, r: reps }];
+this.setState({ log: all, weight: next, why, left: 120, total: 120, phase: all.length >= 4 ? 'done' : 'rest' });
+}
+renderVals() {
+const s = this.state, n = s.log.length;
+const sets = [0, 1, 2, 3].map((i) => i < n
+? { bg: '#0B7350', line: '0', ink: '#15302A', w: 600, label: s.log[i].w + ' كجم\n' + s.log[i].r + ' عدّات' }
+: i === n ? { bg: '#FFFFFF', line: '4px solid #0B7350', ink: '#0B5A40', w: 600, label: 'الحين' }
+: { bg: '#A5CDB9', line: '0', ink: '#46605A', w: 400, label: String(i + 1) });
+return {
+sets, weight: s.weight, reps: s.reps, why: s.why,
+logging: s.phase === 'log', resting: s.phase === 'rest', finished: s.phase === 'done',
+clock: Math.floor(s.left / 60) + ':' + String(s.left % 60).padStart(2, '0'),
+left: Math.min(100, (s.left / s.total) * 100) + '%',
+wUp: () => this.setState({ weight: s.weight + 2.5 }),
+wDown: () => this.setState({ weight: Math.max(2.5, s.weight - 2.5) }),
+rUp: () => this.setState({ reps: s.reps + 1 }),
+rDown: () => this.setState({ reps: Math.max(0, s.reps - 1) }),
+easy: () => this.save('easy'), right: () => this.save('right'), hard: () => this.save('hard'),
+more: () => this.setState({ left: s.left + 30, total: Math.max(s.total, s.left + 30) }),
+go: () => this.setState({ phase: 'log' }),
+again: () => this.setState({ ...this.start })
+};
+}
+}
+</script>
+</body>
+</html>

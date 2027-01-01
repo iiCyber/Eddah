@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الكارديو</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B7350}a:hover{color:#075239}
+button,a{font-family:inherit}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #F4F8F4; color: #15302A; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 16px">
+
+<div style="background: #BDEBD3; border-radius: 0 0 36px 36px; padding: 54px 20px 0; height: 392px; box-sizing: border-box; position: relative; flex: none">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-right: -10px">
+<div style="display: flex; align-items: center; gap: 4px"><a href="Main.dc.html" aria-label="رجوع" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #15302A; flex: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.2">برنامج صعود</h1></div>
+<div style="font-size: 15px; font-weight: 500; color: #1F5443; white-space: nowrap">باقي {{total}}</div>
+</div>
+<div style="margin-top: 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 20px; background: #A2DABF">
+<button type="button" onClick="{{pickTread}}" aria-pressed="{{isTread}}" style="height: 44px; border-radius: 16px; border: 0; background: {{tBg}}; color: #0B4532; font-weight: 600; font-size: 16px; padding: 0">السير</button>
+<button type="button" onClick="{{pickEll}}" aria-pressed="{{isEll}}" style="height: 44px; border-radius: 16px; border: 0; background: {{eBg}}; color: #0B4532; font-weight: 600; font-size: 16px; padding: 0">الإلبتكال</button>
+</div>
+<sc-if value="{{isTread}}" hint-placeholder-val="{{ true }}"><img src="img/tread.webp" alt="مجسم يمشي على السير المائل" style="position: absolute; left: 50%; bottom: 2px; width: 270px; height: 222px; margin-left: -135px; object-fit: contain"></sc-if>
+<sc-if value="{{isEll}}" hint-placeholder-val="{{ false }}"><img src="img/ell.webp" alt="مجسم على جهاز الإلبتكال" style="position: absolute; left: 50%; bottom: 2px; width: 270px; height: 222px; margin-left: -135px; object-fit: contain"></sc-if>
+</div>
+
+<div style="flex: 1; min-height: 0; padding: 14px 20px 30px; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px">
+<div><div style="font-size: 16px; font-weight: 600; color: #1F5443">{{what}}</div><div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 92px; line-height: .95">{{level}}</div><div style="font-size: 15px; color: #46605A">{{side}}</div></div>
+<div style="text-align: left"><div style="font-size: 16px; font-weight: 600; color: #1F5443">باقي للمرحلة</div><div dir="ltr" role="timer" style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 56px; line-height: 1.1; font-variant-numeric: tabular-nums">{{clock}}</div><div style="font-size: 15px; color: #46605A">{{next}}</div></div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; align-items: end; height: 158px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="8">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 3px"><div style="font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.1; color: {{b.ink}}">{{b.v}}</div><div style="width: 100%; height: {{b.h}}; border-radius: 9px; box-sizing: border-box; background: {{b.bg}}; border: {{b.line}}"></div></div>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 10px">
+<button type="button" onClick="{{toggle}}" style="height: 60px; border-radius: 20px; border: 0; background: #0B7350; color: #FFFFFF; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 20px; padding: 0">{{playLabel}}</button>
+<button type="button" onClick="{{skip}}" style="height: 60px; border-radius: 20px; border: 0; background: #D6F0E1; color: #0B5A40; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 19px; padding: 0">المرحلة الجاية</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { mode: 'tread', at: 2, left: 104, on: true };
+}
+componentDidMount() {
+this.timer = setInterval(() => {
+const s = this.state;
+if (!s.on) return;
+if (s.left > 1) this.setState({ left: s.left - 1 });
+else this.move();
+}, 1000);
+}
+componentWillUnmount() { clearInterval(this.timer); }
+move() { this.setState({ at: this.state.at >= 7 ? 0 : this.state.at + 1, left: 180 }); }
+renderVals() {
+const s = this.state, tread = s.mode === 'tread';
+const plan = tread ? [2, 4, 6, 8, 8, 6, 4, 2] : [4, 6, 8, 10, 10, 8, 6, 4];
+const mmss = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+return {
+isTread: tread, isEll: !tread,
+tBg: tread ? '#FFFFFF' : 'transparent', eBg: tread ? 'transparent' : '#FFFFFF',
+what: tread ? 'الارتفاع الحين' : 'المقاومة الحين',
+side: tread ? 'السرعة 5 كم/س' : 'سرعة مريحة لك',
+level: plan[s.at], clock: mmss(s.left),
+total: Math.ceil((s.left + (7 - s.at) * 180) / 60) + ' دقيقة',
+next: s.at < 7 ? (plan[s.at + 1] === plan[s.at] ? 'بعدها تثبت على ' : (tread ? 'بعدها ارتفاع ' : 'بعدها مقاومة ')) + plan[s.at + 1] : 'آخر مرحلة',
+bars: plan.map((v, i) => ({ v, h: 22 + v * (tread ? 14 : 11) + 'px',
+bg: i < s.at ? '#0B7350' : i === s.at ? '#FFFFFF' : '#A5CDB9',
+line: i === s.at ? '4px solid #0B7350' : '0', ink: i === s.at ? '#0B5A40' : '#46605A' })),
+playLabel: s.on ? 'وقّف مؤقتًا' : 'كمّل',
+toggle: () => this.setState({ on: !s.on }), skip: () => this.move(),
+pickTread: () => this.setState({ mode: 'tread' }), pickEll: () => this.setState({ mode: 'ell' })
+};
+}
+}
+</script>
+</body>
+</html>

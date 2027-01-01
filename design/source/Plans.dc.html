@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الجداول</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0B7350}a:hover{color:#075239}
+button,a{font-family:inherit}
+.roll{scrollbar-width:none}.roll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #F4F8F4; color: #15302A; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 16px">
+<div style="background: #BDEBD3; border-radius: 0 0 36px 36px; padding: 60px 20px 20px; flex: none">
+<h1 style="margin: 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 800; font-size: 40px; line-height: 1.15">الجداول</h1>
+<div class="roll" style="display: flex; gap: 8px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 46px; padding: 0 18px; border-radius: 23px; border: 0; background: {{t.bg}}; color: {{t.ink}}; font-weight: 600; font-size: 16px; white-space: nowrap; flex: none">{{t.name}}</button></sc-for>
+</div>
+</div>
+<div class="roll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 104px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.2">{{name}}</h2><div style="font-size: 15px; font-weight: 600; color: #0B5A40; white-space: nowrap">{{status}}</div></div>
+<div style="font-size: 16px; line-height: 1.55; color: #46605A; margin-top: 2px">{{about}}</div>
+<div style="margin-top: 10px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 92px 48px minmax(0, 1fr); align-items: center; min-height: 58px; border-bottom: 1px solid #DDE7E0">
+<div style="font-weight: 600; font-size: 16px">{{d.day}}</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 3px"><sc-for list="{{d.p}}" as="p" hint-placeholder-count="2"><div style="width: {{p.w}}; height: {{p.h}}; border-radius: {{p.r}}; background: #0B7350"></div></sc-for></div>
+<div style="padding-right: 12px"><div style="font-size: 17px; font-weight: 600; color: {{d.ink}}">{{d.a}}</div><sc-if value="{{d.b}}" hint-placeholder-val="{{ true }}"><div style="font-size: 14px; color: #46605A">{{d.b}}</div></sc-if></div>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{other}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{use}}" style="margin-top: 18px; height: 60px; border-radius: 20px; border: 0; background: #0B7350; color: #FFFFFF; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 20px; padding: 0; flex: none">اعتمد الجدول</button></sc-if>
+<sc-if value="{{current}}" hint-placeholder-val="{{ true }}"><button type="button" style="margin-top: 18px; height: 60px; border-radius: 20px; border: 0; background: #D6F0E1; color: #0B5A40; font-family: 'Baloo Bhaijaan 2', sans-serif; font-weight: 700; font-size: 20px; padding: 0; flex: none">عدّل الجدول</button></sc-if>
+<div style="font-size: 15px; line-height: 1.5; color: #46605A; margin-top: 12px">أوزانك وأرقامك تكمل معك لو بدّلت الجدول.</div>
+</div>
+<nav aria-label="أقسام التطبيق" style="position: absolute; right: 0; left: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 8px 14px 22px; background: #FFFFFF; border-top: 1px solid #DDE7E0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: #46605A; font-size: 13px; font-weight: 500"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 12h10M6 6v12M2.5 9v6M20 6v12M23.5 9v6"></path></svg>اليوم</a>
+<a href="Plans.dc.html" aria-current="page" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #0B7350; font-size: 13px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"></rect><path d="M8 2.8v4M16 2.8v4M3.5 10.5h17"></path></svg>الجداول</a>
+<a href="Library.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #46605A; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.8" r="2.6"></circle><path d="M5 10.2c4.6 1.6 9.4 1.6 14 0M9.3 11.4V21M14.7 11.4V21M9.3 16h5.4"></path></svg>المكتبة</a>
+<a href="Progress.dc.html" style="text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #46605A; font-size: 13px; font-weight: 500"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-5M12 20V10M19 20V4"></path></svg>تطوري</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { see: 'full', mine: 'full' }; }
+renderVals() {
+const iron = [{ w: '18px', h: '40px', r: '7px' }, { w: '13px', h: '13px', r: '7px' }], solo = [{ w: '18px', h: '40px', r: '7px' }], run = [{ w: '28px', h: '28px', r: '14px' }];
+const L = 'وبعدها كارديو خفيف', I = (day, a) => ({ day, p: iron, a, b: L }), H = (day, a, b) => ({ day, p: solo, a, b }), C = (day, a, b) => ({ day, p: run, a, b }), R = (day) => ({ day, p: [], a: 'راحة', b: '', ink: '#46605A' });
+const plans = {
+full: { tab: 'فل بودي', name: 'فل بودي', about: '3 أيام مقاومة ويومين كارديو كامل.', days: [I('الأحد', 'فل بودي 1'), C('الاثنين', 'كارديو فترات', 'سريع وخفيف بالتناوب'), I('الثلاثاء', 'فل بودي 2'), C('الأربعاء', 'كارديو ثابت', 'سرعة وحدة مريحة'), I('الخميس', 'فل بودي 3'), R('الجمعة والسبت')] },
+split: { tab: 'علوي وسفلي', name: 'علوي وسفلي', about: '4 أيام مقاومة، وكل عضلة مرتين بالأسبوع.', days: [I('الأحد', 'علوي 1'), I('الاثنين', 'سفلي 1'), C('الثلاثاء', 'كارديو ثابت', 'سرعة وحدة مريحة'), I('الأربعاء', 'علوي 2'), I('الخميس', 'سفلي 2'), R('الجمعة والسبت')] },
+ppl: { tab: 'أرجل ودفع وسحب', name: 'أرجل ودفع وسحب', about: 'كل يوم مقاومة لمجموعة عضلات.', days: [I('الأحد', 'أرجل'), C('الاثنين', 'كارديو ثابت', 'سرعة وحدة مريحة'), I('الثلاثاء', 'دفع'), C('الأربعاء', 'كارديو فترات', 'سريع وخفيف بالتناوب'), I('الخميس', 'سحب'), R('الجمعة والسبت')] },
+ramadan: { tab: 'رمضان', name: 'رمضان في البيت', about: 'بوزن الجسم وبدون نادي. وبعد العيد ترجع لجدولك بالتدريج.', days: [H('الأحد', 'جسم كامل', '20 دقيقة'), R('الاثنين'), H('الثلاثاء', 'جسم كامل', '20 دقيقة'), R('الأربعاء'), H('الخميس', 'جسم كامل', '20 دقيقة'), R('الجمعة والسبت')] }
+};
+const s = this.state, p = plans[s.see], on = s.see === s.mine;
+return {
+tabs: Object.keys(plans).map((k) => ({ name: plans[k].tab, on: k === s.see, bg: k === s.see ? '#0B5A40' : '#FFFFFF', ink: k === s.see ? '#FFFFFF' : '#0B4532', pick: () => this.setState({ see: k }) })),
+name: p.name, about: p.about, status: on ? 'جدولك، الأسبوع 1 من 12' : '', days: p.days.map((d) => ({ ink: '#15302A', ...d })),
+current: on, other: !on, use: () => this.setState({ mine: s.see })
+};
+}
+}
+</script>
+</body>
+</html>
