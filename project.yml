@@ -17,6 +17,10 @@ settings:
     CODE_SIGNING_ALLOWED: NO
     ENABLE_DEBUG_DYLIB: NO
 
+packages:
+  EddahKit:
+    path: Kit
+
 targets:
   Eddah:
     type: application
@@ -30,6 +34,8 @@ targets:
         buildPhase: resources
     dependencies:
       - target: Player3D
+      - package: EddahKit
+        products: [EddahCore, EddahData]
     settings:
       base:
         # Never change this: docs/SPEC.md section 13.
@@ -103,3 +109,12 @@ schemes:
     test:
       config: Release
       targets: [Player3DTests]
+  # The same tests as `swift test` in Kit, on iOS: its SQLite and its folder bookmarks.
+  Kit:
+    build:
+      targets: { Eddah: [test] }
+    test:
+      config: Release
+      targets:
+        - package: EddahKit/EddahCoreTests
+        - package: EddahKit/EddahDataTests

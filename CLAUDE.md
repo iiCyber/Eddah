@@ -33,9 +33,11 @@ Personal iPhone workout tracker for one user, Nawaf. Arabic only, RTL, offline.
 - `design/screens-1.png`, `design/screens-2.png`: approved look. `design/source/`: HTML of each screen, with exact sizes and colours
 - `assets/AppIcon-1024.png`
 - `project.yml`: XcodeGen project. `Sources/App`, `Sources/Player3D` (vendored player, its README lists our changes), `Tests`
+- `Kit/`: Swift package without UI. `EddahCore` (weight rules), `EddahData` (GRDB store, backups). `swift test --package-path Kit` also works on Linux
+- `content/load-types.json`: dumbbell, plates, stack and so on for the 85 core exercises
 - `Data3D/`: male 3D data. Never edit by hand, use `tools/import-data`
 - `.github/workflows/build.yml`: all checks. `[release]` in the commit message publishes the IPA, bump `VERSION` and `project.yml` first
 
-## First task
+## Progress
 
-Stage 1 in section 15 of the spec: XcodeGen project, the GitHub Actions build, the data import, and one working 3D screen with the mint background and slow speed. Stop there and give Nawaf the trial IPA.
+Stages are in section 15 of the spec. Stage 1 is done: Nawaf signed and ran the trial 0.1.0 on his phone. Stage 2 is done: `Kit/`. Next is stage 3. Until 1.0 ships, migration `v1` may still be edited: then write its fixtures again (see `UpgradeTests`). After that, never.

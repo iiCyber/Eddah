@@ -6,3 +6,4 @@ Payload/
 *.ipa
 shots/
 __pycache__/
+.build/

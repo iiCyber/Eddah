@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as folder:
     ours, theirs = digests(ROOT / "Data3D"), digests(app / "Data3D")
     assert ours == theirs, f"3D data differs: {sorted(set(ours.items()) ^ set(theirs.items()))[:5]}"
     assert not [n for n in names if "female" in n]
-    for name in info["UIAppFonts"] + ["muscles-ar.json", "BalooBhaijaan2-OFL.txt", "IBMPlexSansArabic-OFL.txt", "Assets.car"]:
+    for name in info["UIAppFonts"] + ["muscles-ar.json", "BalooBhaijaan2-OFL.txt", "IBMPlexSansArabic-OFL.txt", "GRDB-LICENSE.txt", "Assets.car"]:
         assert (app / name).is_file(), f"missing {name}"
     size = sum(p.stat().st_size for p in app.rglob("*") if p.is_file())
     print(f"OK: {info['CFBundleIdentifier']} {version} ({build}), arm64, unsigned, {len(ours)} files of 3D data, "

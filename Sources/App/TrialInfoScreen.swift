@@ -13,6 +13,7 @@ struct TrialInfoScreen: View {
     ("أجهزة النادي (gym3d)", "Data3D/equipment/gym3d-LICENSE.txt"),
     ("خط Baloo Bhaijaan 2", "BalooBhaijaan2-OFL.txt"),
     ("خط IBM Plex Sans Arabic", "IBMPlexSansArabic-OFL.txt"),
+    ("قاعدة البيانات (GRDB)", "GRDB-LICENSE.txt"),
   ]
 
   var body: some View {

@@ -61,7 +61,7 @@ final class TrialTests: XCTestCase {
     XCTAssertTrue(id.label.hasSuffix("com.iicyber.eddah"), id.label)
     sleep(1)
     _ = save("6-info")
-    for name in ["talktofit", "gym3d", "Baloo", "Plex"] {
+    for name in ["talktofit", "gym3d", "Baloo", "Plex", "GRDB"] {
       app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch.tap()
       let license = app.staticTexts["license"]
       XCTAssertTrue(license.waitForExistence(timeout: 10), name)
