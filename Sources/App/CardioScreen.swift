@@ -302,7 +302,7 @@ struct CardioResultScreen: View {
     VStack(spacing: 0) {
       VStack(alignment: .leading, spacing: 0) {
         Text("كيف كانت الجلسة؟").font(.heading(32, heavy: true)).accessibilityAddTraits(.isHeader).accessibilityIdentifier("result-title")
-        Text("\(run.program.title)، \(run.machine.name)").font(.textMedium(16)).foregroundStyle(Color.onStage)
+        Text(run.program.title + "، " + run.machine.name).font(.textMedium(16)).foregroundStyle(Color.onStage)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 20)
