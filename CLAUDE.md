@@ -34,12 +34,15 @@ Personal iPhone workout tracker for one user, Nawaf. Arabic only, RTL, offline.
 - `assets/AppIcon-1024.png`
 - `project.yml`: XcodeGen project. `Sources/App`, `Sources/Player3D` (vendored player, its README lists our changes), `Tests`
 - `Kit/`: Swift package without UI. `EddahCore` (weight rules), `EddahData` (GRDB store, backups). `swift test --package-path Kit` also works on Linux
-- `content/load-types.json`: dumbbell, plates, stack and so on for the 85 core exercises
-- `content/exercises-ar.json`: Arabic names and texts, for now only the names of the 85
+- `content/load-types.json`: dumbbell, plates, stack and so on
+- `content/exercises-ar.json`: Arabic name, place and tool of all 684, and the steps of the 85. `content/mistakes-ar.json`: every mistake text
+- `content/reviews.json`: the sources of each reviewed exercise. `tools/import-data --check` checks all of these files
 - `Pictures/`: still picture of every exercise, made by `tools/pictures/make.mjs`
 - `Data3D/`: male 3D data. Never edit by hand, use `tools/import-data`
 - `.github/workflows/build.yml`: all checks. `[release]` in the commit message publishes the IPA, bump `VERSION` and `project.yml` first
 
 ## Progress
 
-Stages are in section 15 of the spec. Stage 1 is done: Nawaf signed and ran the trial 0.1.0 on his phone. Stages 2 (`Kit/`), 3 (start screen, warm-up, sets, rest, summary) and 4 (cardio) are done. Next is stage 5. The other tabs are placeholders. Until 1.0 ships, migration `v1` may still be edited: then write its fixtures again (see `UpgradeTests`). After that, never.
+All eight stages of section 15 are built. Migration `v1` may still be edited until 1.0 is published: then write its fixtures again (see `UpgradeTests`). After that, never: add `v2`.
+
+The UI tests are in four groups on CI (`SessionTests`, `PlanTests`, `HistoryTests`, the rest), and save pictures of every screen. They use `EDDAH_TEST`, `EDDAH_NOW` and `EDDAH_FOLDER` (see `AppModel`).

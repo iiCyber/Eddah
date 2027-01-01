@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VERSION: "0.1.0"
+  VERSION: "1.0.0"
   UNSIGNED: CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM=
 
 jobs:
@@ -132,6 +132,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
@@ -140,6 +143,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "v$VERSION" "Eddah-$VERSION.ipa" ./*.png --target "$GITHUB_SHA" --prerelease \
-            --title "عدّة $VERSION: تجربة الـ3D والتوقيع" \
-            --notes "نسخة تجريبية غير موقّعة، فيها شاشة 3D وحدة. الغرض منها التأكد من التوقيع وسلاسة المجسم على الجوال."
+          gh release create "v$VERSION" "Eddah-$VERSION.ipa" ./*.png --target "$GITHUB_SHA" \
+            --title "عدّة $VERSION" --notes-file docs/release-notes.md
