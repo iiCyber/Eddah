@@ -63,6 +63,8 @@ public struct BackupFile: Codable, Equatable, Sendable {
   public var created: Date
   public var schema: String
   public var tables: [String: Table]
+  /// The pictures themselves, only in a file that the user saves by hand. There is no folder next to it.
+  public var photos: [String: Data]?
 
   // MARK: Reading and writing
 
@@ -102,9 +104,9 @@ public struct BackupFile: Codable, Equatable, Sendable {
   }
 
   /// The same for two files with the same content, whenever they were made.
-  func fingerprint() throws -> String {
+  func fingerprint(withSettings: Bool = true) throws -> String {
     var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-    for byte in try Self.coders.0.encode(tables) { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3 }
+    for byte in try Self.coders.0.encode(withSettings ? tables : tables.filter { $0.key != "setting" }) { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3 }
     return String(hash, radix: 16)
   }
 

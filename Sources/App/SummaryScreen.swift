@@ -22,9 +22,7 @@ struct SummaryScreen: View {
         .onStage()
 
         VStack(alignment: .leading, spacing: 0) {
-          if let status = model.backup, status.needsAttention {
-            Label("الجلسة محفوظة بالجوال، بس بدون نسخة احتياطية.", systemImage: "exclamationmark.triangle.fill").font(.textMedium(15)).padding(.vertical, 12)
-          }
+          NoBackupNote()
           ForEach(summary.done) { row($0) }
           if !summary.unfinished.isEmpty {
             Text("ما كمّلته").font(.heading(22)).padding(.top, 20).padding(.bottom, 4)

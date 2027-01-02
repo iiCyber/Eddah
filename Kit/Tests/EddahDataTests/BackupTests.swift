@@ -150,6 +150,44 @@ private func names(_ folder: URL) throws -> [String] { try FileManager.default.c
     try Data().write(to: blocked.appendingPathComponent("photos"))
     #expect(await third.save(at: sunday) == .failed(.photos, last: sunday))
   }
+
+  /// The way without a folder: one file that the user saves and opens.
+  @Test func savingByHand() async throws {
+    let store = try makeFullStore(), home = try temporaryFolder(), service = try BackupService(store: store, home: home)
+    try Data("picture".utf8).write(to: service.photoFolder.appendingPathComponent("one.jpg"))
+    let copy = try await service.handCopy(at: sunday)
+    // Only a file that was really saved counts.
+    #expect(await service.save(at: sunday) == .noFolder)
+    try await service.saved(copy)
+    #expect(await service.save(at: after(days: 1)) == .done(sunday))
+    // A switch in the settings is no reason to ask again, a set is.
+    try store.set(.silentCoach, to: true)
+    #expect(await service.save(at: after(days: 1)) == .done(sunday))
+    try store.log(BodyLog(loggedAt: after(days: 20), weightKg: 70))
+    #expect(await service.save(at: after(days: 20)) == .outdated(last: sunday))
+    #expect(await service.status.needsAttention)
+    #expect(try await BackupService(store: store, home: home).status == .outdated(last: sunday))
+
+    let file = temporary(copy.name), newHome = try temporaryFolder()
+    try copy.data.write(to: file)
+    let new = try BackupService(store: makeStore(), home: newHome)
+    #expect(try await new.restore(new.read(file), at: after(days: 21), isSaved: true) == 0)
+    #expect(try Data(contentsOf: new.photoFolder.appendingPathComponent("one.jpg")) == Data("picture".utf8))
+    #expect(await new.save(at: after(days: 21)) == .done(sunday))
+
+    // A folder takes over.
+    let folder = try temporaryFolder()
+    _ = try await service.choose(folder)
+    #expect(await service.save(at: after(days: 22)) == .done(after(days: 22)))
+
+    // A name that wants to leave the folder is ignored.
+    var bad = try BackupFile(copy.data)
+    bad.photos = ["../evil.jpg": Data("x".utf8)]
+    try await new.restore(bad, at: after(days: 23))
+    #expect(!FileManager.default.fileExists(atPath: newHome.appendingPathComponent("evil.jpg").path))
+  }
+  private func temporary(_ name: String) -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + name) }
+
   private static func fresh(_ store: Store, _ folder: URL) async throws -> BackupService { try await service(store, folder) }
 
   @Test func fileNames() {

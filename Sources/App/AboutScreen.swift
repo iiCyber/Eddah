@@ -17,6 +17,7 @@ struct AboutScreen: View {
     List {
       Section {
         LabeledContent("Bundle ID") { Text(bundleID).accessibilityIdentifier("bundle-id") }
+        if let id = Signing.signedID { LabeledContent("المعرف داخل التوقيع") { Text(id).accessibilityIdentifier("signed-id") } }
         LabeledContent("الإصدار", value: "\(info("CFBundleShortVersionString")) (\(info("CFBundleVersion")))")
         LabeledContent("iOS", value: UIDevice.current.systemVersion)
       } header: {

@@ -47,4 +47,6 @@ All eight stages of section 15 are built, and version 1.0.0 is the first full re
 
 Once the body was missing in one simulator picture of a second mistake. It never came back; `MovementTests` watches for it.
 
-The UI tests are in four groups on CI (`SessionTests`, `PlanTests`, `HistoryTests`, the rest), and save pictures of every screen. They use `EDDAH_TEST`, `EDDAH_NOW` and `EDDAH_FOLDER` (see `AppModel`).
+On the phone of Nawaf, 1.0.0 could not pick a folder, because of the signing. Since 1.0.1 a copy can be saved by hand (spec section 11, point 10).
+
+The UI tests are in groups on CI (`SessionTests`, `PlanTests`, `HistoryTests`, the real window of Files, the rest), and save pictures of every screen. They use `EDDAH_TEST`, `EDDAH_NOW` and `EDDAH_FOLDER` (see `AppModel`).

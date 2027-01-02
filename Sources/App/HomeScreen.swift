@@ -62,7 +62,7 @@ struct TodayScreen: View {
     ScrollView {
       VStack(spacing: 0) {
         stage
-        if let backup = model.backup, backup.needsAttention { warning(backup).padding(.horizontal, 20).padding(.top, 18) }
+        if let backup = model.backup, backup.needsAttention, Signing.canPickFolders || !model.isNew { warning(backup).padding(.horizontal, 20).padding(.top, 18) }
         if model.open == nil { cards }
         WeekStrip().padding(.horizontal, 20).padding(.top, 18)
         list.padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
@@ -243,15 +243,15 @@ struct TodayScreen: View {
     let text = switch status {
     case .noFolder: "النسخ الاحتياطي مو مفعّل. لو انحذف التطبيق يروح سجلك."
     case .failed(let problem, _): problem.text
+    case .outdated(let last): "تمرنت بعد آخر نسخة احتياطية (\(dayAndTime(last)))."
     default: "ما فيه نسخة احتياطية للحين."
     }
     return VStack(alignment: .leading, spacing: 10) {
       Label(text, systemImage: "exclamationmark.triangle.fill").font(.textMedium(16)).fixedSize(horizontal: false, vertical: true)
-      FolderButton { restores = true } label: {
-        Text(model.backupFolder == nil ? "اختر مجلد" : "اختر المجلد من جديد").font(.heading(20)).foregroundStyle(Color.deepGreen).frame(maxWidth: .infinity, minHeight: 48)
-          .background(Color.soft, in: RoundedRectangle(cornerRadius: 20))
-      }
-      .buttonStyle(.plain)
+      // Whoever saves by hand is not asked for a folder again. That is in the settings.
+      let byHand = if case .outdated = status { true } else { !Signing.canPickFolders }
+      if !byHand { FolderButton { restores = true } label: { SoftLabel(model.backupFolder == nil ? "اختر مجلد" : "اختر المجلد من جديد") }.buttonStyle(.plain) }
+      if model.backupFolder == nil { SaveCopyButton { SoftLabel(byHand ? "احفظ نسخة" : "أو احفظ نسخة بنفسك") }.buttonStyle(.plain) }
     }
     .padding(16)
     .card()

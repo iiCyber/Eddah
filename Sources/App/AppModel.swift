@@ -412,14 +412,14 @@ final class AppModel {
     copiesPhotos = await backups.includesPhotos
   }
   /// True when copies of another history are there, and here is nothing yet: time to offer a restore.
-  func chooseBackupFolder(_ result: Result<URL, any Error>) async -> Bool {
-    do {
-      let found = try await backups.choose(result.get())
-      folderChoices += 1
-      await saveBackup()
-      return isNew && found.contains { !$0.isOurs }
-    } catch { failure = "ما قدرنا نستخدم هالمجلد. جرّب مجلد ثاني.\n\(error.localizedDescription)"; return false }
+  func chooseBackupFolder(_ url: URL) async throws -> Bool {
+    let found = try await backups.choose(url)
+    folderChoices += 1
+    await saveBackup()
+    return isNew && found.contains { !$0.isOurs }
   }
+  func handCopy() async throws -> BackupService.HandCopy { try await backups.handCopy(at: Now.date) }
+  func saved(_ copy: BackupService.HandCopy) async throws { try await backups.saved(copy); await saveBackup() }
   func setCopiesPhotos(_ value: Bool) {
     copiesPhotos = value
     Task {
@@ -436,9 +436,9 @@ final class AppModel {
   func date(of copy: URL) -> Date? { BackupService.date(of: copy.lastPathComponent) }
 
   /// The number of photos that were not found, or nil when nothing changed.
-  func restore(_ file: BackupFile) async -> Int? {
+  func restore(_ file: BackupFile, isSaved: Bool) async -> Int? {
     do {
-      let missing = try await backups.restore(file, at: Now.date)
+      let missing = try await backups.restore(file, at: Now.date, isSaved: isSaved)
       bell.cancel()
       coach.stop()
       keepsForgottenSession = false

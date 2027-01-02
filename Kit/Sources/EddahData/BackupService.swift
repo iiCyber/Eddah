@@ -11,6 +11,8 @@ public actor BackupService {
     case done(Date)
     /// `last` is the last copy that worked.
     case failed(Problem, last: Date?)
+    /// Saved by hand, and trained since then.
+    case outdated(last: Date)
 
     /// The start screen shows a warning.
     public var needsAttention: Bool { if case .done = self { false } else { true } }
@@ -43,6 +45,18 @@ public actor BackupService {
     var fingerprint: String?
     var problem: Problem?
     var includesPhotos = true
+    // Optional, because version 1.0.0 did not write them.
+    /// The fingerprint of the last file that the user saved. Used without a folder.
+    var savedByHand: String?
+    var isOutdated: Bool?
+  }
+
+  /// A whole copy in one file.
+  public struct HandCopy: Sendable {
+    public let name: String
+    public let data: Data
+    public let made: Date
+    fileprivate let fingerprint: String
   }
 
   private let store: Store
@@ -65,7 +79,10 @@ public actor BackupService {
   }
 
   public var status: Status {
-    guard state.folder != nil else { return .noFolder }
+    guard state.folder != nil else {
+      guard state.savedByHand != nil, let last = state.lastSuccess else { return .noFolder }
+      return state.isOutdated == true ? .outdated(last: last) : .done(last)
+    }
     if let problem = state.problem { return .failed(problem, last: state.lastSuccess) }
     return state.lastSuccess.map { .done($0) } ?? .neverDone
   }
@@ -82,7 +99,7 @@ public actor BackupService {
     var folder = try BackupFolder(url)
     let copies = try folder.open(list)
     state.folder = folder
-    (state.fingerprint, state.problem, state.lastSuccess) = (nil, nil, nil)
+    (state.fingerprint, state.problem, state.lastSuccess, state.savedByHand, state.isOutdated) = (nil, nil, nil, nil, nil)
     try saveState()
     return copies
   }
@@ -93,7 +110,14 @@ public actor BackupService {
   /// checks the folder, so a folder that is gone is noticed.
   @discardableResult
   public func save(at now: Date) -> Status {
-    guard var folder = state.folder else { return .noFolder }
+    guard var folder = state.folder else {
+      // Only the user can save it now, so find out whether that is needed.
+      if let saved = state.savedByHand {
+        state.isOutdated = (try? store.backup(at: now).fingerprint(withSettings: false)) != saved
+        try? saveState()
+      }
+      return status
+    }
     do {
       let file = try store.backup(at: now), fingerprint = try file.fingerprint(), data = try file.encoded()
       let history = try historyID()
@@ -138,6 +162,27 @@ public actor BackupService {
     } catch { return false }
   }
 
+  // MARK: Saving by hand
+
+  /// For a phone on which iOS gives the app no folder, because of how it was signed.
+  public func handCopy(at now: Date) throws -> HandCopy {
+    var file = try store.backup(at: now)
+    let fingerprint = try file.fingerprint(withSettings: false)
+    if state.includesPhotos {
+      var photos: [String: Data] = [:]
+      for name in try store.photoNames() { photos[name] = try? Data(contentsOf: photoFolder.appendingPathComponent(name)) }
+      if !photos.isEmpty { file.photos = photos }
+    }
+    return HandCopy(name: Self.fileName(now, try historyID()), data: try file.encoded(), made: now, fingerprint: fingerprint)
+  }
+
+  /// iOS said that the file is saved.
+  public func saved(_ copy: HandCopy) throws {
+    guard state.folder == nil else { return }
+    (state.savedByHand, state.lastSuccess, state.isOutdated) = (copy.fingerprint, copy.made, false)
+    try saveState()
+  }
+
   // MARK: Restoring
 
   /// Newest first.
@@ -161,13 +206,22 @@ public actor BackupService {
   }
 
   /// Saves what is there now inside the app, and then replaces it. Returns how many photos could not be found.
+  /// `isSaved` means that the user has this file outside of the app.
   @discardableResult
-  public func restore(_ file: BackupFile, at now: Date) throws -> Int {
+  public func restore(_ file: BackupFile, at now: Date, isSaved: Bool = false) throws -> Int {
     try FileManager.default.createDirectory(at: safetyFolder, withIntermediateDirectories: true)
     try store.backup(at: now).encoded().write(to: safetyFolder.appendingPathComponent(Self.fileName(now, try historyID())), options: .atomic)
     try store.restore(file)
+    // A name is never a path.
+    for (name, data) in file.photos ?? [:] where !name.contains("/") && !name.hasPrefix(".") && !name.isEmpty {
+      try? data.write(to: photoFolder.appendingPathComponent(name), options: .atomic)
+    }
     if var folder = state.folder {
       _ = try? folder.open { copyPhotos(from: $0.appendingPathComponent("photos"), to: photoFolder) }
+    }
+    if isSaved && state.folder == nil {
+      (state.savedByHand, state.lastSuccess, state.isOutdated) = (try store.backup(at: now).fingerprint(withSettings: false), file.created, false)
+      try saveState()
     }
     return try store.photoNames().filter { !FileManager.default.fileExists(atPath: photoFolder.appendingPathComponent($0).path) }.count
   }

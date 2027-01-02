@@ -114,6 +114,74 @@ final class HistoryTests: XCTestCase {
     XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS '84.5'")).firstMatch.exists)
   }
 
+  // MARK: The real window of Files
+
+  private func files(_ app: XCUIApplication, _ labels: [String], _ shot: String) {
+    let button = app.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+    if !button.waitForExistence(timeout: 30) { print("FILES", app.debugDescription) }
+    save(shot)
+    XCTAssertTrue(button.exists, "no \(labels)")
+    XCTAssertTrue(button.isEnabled, "\(labels) is off")
+    button.tap()
+  }
+  /// To the top of the phone's own files, wherever the window starts.
+  private func toThisPhone(_ app: XCUIApplication) {
+    let browse = app.tabBars.buttons.matching(NSPredicate(format: "label IN %@", ["Browse", "استعراض", "تصفح"])).firstMatch
+    if browse.waitForExistence(timeout: 10) { browse.tap() }
+    let phone = app.cells.matching(NSPredicate(format: "label CONTAINS 'On My iPhone' OR label CONTAINS 'iPhone'")).firstMatch
+    if phone.waitForExistence(timeout: 5) { phone.tap() }
+  }
+
+  /// A phone on which iOS gives no folder: save a file by hand, and bring it back on a new phone.
+  func testSavingByHand() throws {
+    var app = start(fresh: true, ["EDDAH_BY_HAND": "1"])
+    trainOnce(app)
+    app.wait("backup-warning")
+    XCTAssertFalse(app.buttons["choose-folder"].exists)
+    save("90-by-hand")
+    app.buttons["save-copy"].tap()
+    sleep(3)
+    toThisPhone(app)
+    files(app, ["Save", "Move", "حفظ", "نقل"], "91-save-file")
+    let warning = app.descendants(matching: .any)["backup-warning"]
+    XCTAssertTrue(warning.waitForNonExistence(timeout: 20))
+    save("92-saved")
+    app.terminate()
+
+    app = start(fresh: true, ["EDDAH_BY_HAND": "1", "EDDAH_WELCOME": "1"])
+    app.wait("welcome")
+    save("93-welcome-by-hand")
+    app.wait("welcome-restore").tap()
+    app.wait("choose-file").tap()
+    sleep(3)
+    toThisPhone(app)
+    save("94-open-file")
+    let file = app.cells.matching(NSPredicate(format: "label CONTAINS 'Eddah-2027'")).firstMatch
+    if !file.waitForExistence(timeout: 20) { print("FILES", app.debugDescription) }
+    file.tap()
+    let title = app.descendants(matching: .any)["copy-title"]
+    if !title.waitForExistence(timeout: 5) { files(app, ["Open", "فتح"], "95-open-file-chosen") }
+    app.wait("copy-title")
+    app.wait("restore-now").tap()
+    app.wait("restored")
+    app.buttons["restore-done"].tap()
+    app.wait("summary")
+    XCTAssertFalse(app.descendants(matching: .any)["backup-warning"].exists)
+  }
+
+  /// The folder, as it works with a certificate that fits.
+  func testARealFolder() throws {
+    let app = start(fresh: true)
+    trainOnce(app)
+    app.wait("backup-warning")
+    app.buttons["choose-folder"].tap()
+    sleep(3)
+    toThisPhone(app)
+    files(app, ["Open", "فتح"], "96-open-folder")
+    XCTAssertTrue(app.descendants(matching: .any)["backup-warning"].waitForNonExistence(timeout: 20))
+    save("97-folder-works")
+  }
+
   func testSettings() throws {
     let folder = FileManager.default.temporaryDirectory.appending(path: "empty-" + UUID().uuidString)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

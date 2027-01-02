@@ -364,9 +364,7 @@ struct CardioSummaryScreen: View {
       .onStage()
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
-          if let status = model.backup, status.needsAttention {
-            Label("الجلسة محفوظة بالجوال، بس بدون نسخة احتياطية.", systemImage: "exclamationmark.triangle.fill").font(.textMedium(15)).padding(.bottom, 12)
-          }
+          NoBackupNote()
           row(machine == nil ? "التمرين" : "الجهاز", machine?.name ?? model.content.name(log.exerciseId))
           if let effort = log.effort { row("الكلام", effort.name) }
           row("كارديو هالأسبوع", minutes(mins(summary.secondsThisWeek))).accessibilityIdentifier("cardio-week")
