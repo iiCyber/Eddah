@@ -250,8 +250,10 @@ struct TodayScreen: View {
       Label(text, systemImage: "exclamationmark.triangle.fill").font(.textMedium(16)).fixedSize(horizontal: false, vertical: true)
       // Whoever saves by hand is not asked for a folder again. That is in the settings.
       let byHand = if case .outdated = status { true } else { !Signing.canPickFolders }
-      if !byHand { FolderButton { restores = true } label: { SoftLabel(model.backupFolder == nil ? "اختر مجلد" : "اختر المجلد من جديد") }.buttonStyle(.plain) }
-      if model.backupFolder == nil { SaveCopyButton { SoftLabel(byHand ? "احفظ نسخة" : "أو احفظ نسخة بنفسك") }.buttonStyle(.plain) }
+      HStack(spacing: 10) {
+        if !byHand { FolderButton { restores = true } label: { SoftLabel("اختر مجلد") }.buttonStyle(.plain) }
+        if model.backupFolder == nil { SaveCopyButton { SoftLabel("احفظ نسخة") }.buttonStyle(.plain) }
+      }
     }
     .padding(16)
     .card()

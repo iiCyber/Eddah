@@ -34,7 +34,7 @@ struct SoftLabel: View {
   let title: String
   init(_ title: String) { self.title = title }
   var body: some View {
-    Text(title).font(.heading(20)).foregroundStyle(Color.deepGreen).frame(maxWidth: .infinity, minHeight: 52).background(Color.soft, in: RoundedRectangle(cornerRadius: 20))
+    Text(title).font(.heading(20)).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Color.deepGreen).frame(maxWidth: .infinity, minHeight: 48).background(Color.soft, in: RoundedRectangle(cornerRadius: 20))
   }
 }
 

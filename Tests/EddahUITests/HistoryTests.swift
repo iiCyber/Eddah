@@ -158,9 +158,12 @@ final class HistoryTests: XCTestCase {
     save("94-open-file")
     let file = app.cells.matching(NSPredicate(format: "label CONTAINS 'Eddah-2027'")).firstMatch
     if !file.waitForExistence(timeout: 20) { print("FILES", app.debugDescription) }
+    // The list still slides in, and a tap on it is lost.
+    sleep(3)
+    print("FILE", file.frame, app.cells.allElementsBoundByIndex.map(\.label))
     file.tap()
     let title = app.descendants(matching: .any)["copy-title"]
-    if !title.waitForExistence(timeout: 5) { files(app, ["Open", "فتح"], "95-open-file-chosen") }
+    if !title.waitForExistence(timeout: 15) { save("95-not-opened"); print("FILES", app.debugDescription) }
     app.wait("copy-title")
     app.wait("restore-now").tap()
     app.wait("restored")
